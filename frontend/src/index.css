@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-sans text-ink bg-white antialiased;
+  }
+  img {
+    @apply block;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    font: inherit;
+  }
+  input, textarea, select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-20;
+  }
+  .section-kicker {
+    @apply text-[12px] font-semibold tracking-[0.12em] uppercase text-muted;
+  }
+  .section-title {
+    @apply font-serif text-[40px] leading-[1.12] tracking-[-0.01em] text-ink sm:text-[48px];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-[6px] bg-rose px-8 py-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-roseDark focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-[6px] border border-line2 bg-transparent px-8 py-4 text-[15px] font-semibold text-ink transition-colors duration-200 hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2;
+  }
+  .btn-primary-dark {
+    @apply inline-flex items-center justify-center rounded-[6px] bg-ink px-8 py-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#333330] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2;
+  }
+  .input-field {
+    @apply w-full rounded-[6px] border border-line2 bg-white px-5 py-4 text-[14px] text-ink placeholder:text-[#B3B3AE] outline-none transition-colors focus:border-rose;
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
