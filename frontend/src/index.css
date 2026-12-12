@@ -7,7 +7,8 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply font-sans text-ink bg-white antialiased;
+    @apply font-sans text-ink bg-ivory antialiased selection:bg-rose/15 selection:text-ink;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   img {
     @apply block;
@@ -16,45 +17,59 @@
     color: inherit;
     text-decoration: none;
   }
-  button {
-    font: inherit;
-  }
-  input, textarea, select {
+  button,
+  input,
+  textarea,
+  select {
     font: inherit;
   }
 }
 
 @layer components {
   .container-site {
-    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-20;
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-14;
   }
   .section-kicker {
-    @apply text-[12px] font-semibold tracking-[0.12em] uppercase text-muted;
+    @apply text-[11px] font-semibold tracking-[0.18em] uppercase text-rose;
   }
   .section-title {
-    @apply font-serif text-[40px] leading-[1.12] tracking-[-0.01em] text-ink sm:text-[48px];
+    @apply font-serif text-[36px] font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-[46px] lg:text-[52px];
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-[6px] bg-rose px-8 py-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-roseDark focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[14px] font-semibold tracking-[0.01em] text-ivory shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-rose hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
+  }
+  .btn-rose {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-rose px-7 py-3.5 text-[14px] font-semibold tracking-[0.01em] text-white shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:bg-roseDark hover:shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-[6px] border border-line2 bg-transparent px-8 py-4 text-[15px] font-semibold text-ink transition-colors duration-200 hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line2 bg-white/80 px-7 py-3.5 text-[14px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
   }
   .btn-primary-dark {
-    @apply inline-flex items-center justify-center rounded-[6px] bg-ink px-8 py-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#333330] focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ivory px-7 py-3.5 text-[14px] font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-peach focus:outline-none focus-visible:ring-2 focus-visible:ring-peach focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
   }
   .input-field {
-    @apply w-full rounded-[6px] border border-line2 bg-white px-5 py-4 text-[14px] text-ink placeholder:text-[#B3B3AE] outline-none transition-colors focus:border-rose;
+    @apply w-full rounded-[12px] border border-line2 bg-white px-4 py-3.5 text-[14px] text-ink placeholder:text-soft outline-none transition-all duration-150 focus:border-rose focus:ring-4 focus:ring-rose/10;
+  }
+  .surface-card {
+    @apply rounded-[18px] border border-line bg-white shadow-soft;
   }
 }
 
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
-.animate-marquee {
-  animation: marquee 28s linear infinite;
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.animate-marquee:hover {
-  animation-play-state: paused;
+
+.animate-fade-up {
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

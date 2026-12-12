@@ -6,7 +6,7 @@ import { formatINR } from '../utils/format'
 import orderImg from '../assets/images/order-cake.png'
 import pastImg from '../assets/images/product-2.png'
 
-const statusSteps = ['Order placed', 'Baking', 'Quality check', 'Out for delivery', 'Delivered']
+const statusSteps = ['Placed', 'Baking', 'Quality check', 'Out for delivery', 'Delivered']
 
 function stepState(index, current) {
   if (index < current) return 'done'
@@ -40,15 +40,23 @@ export default function OrdersPage() {
   const onInvoice = (order) => {
     const win = window.open('', '_blank', 'width=900,height=700')
     if (!win) return notify('Popup blocked. Allow popups to download invoice.', 'error')
-    const rows = order.items.map((it) => `<tr><td style="padding:8px;border-bottom:1px solid #eee">${it.name}<div style="color:#666;font-size:12px">${it.variant || ''}</div></td><td style="padding:8px;border-bottom:1px solid #eee">${it.qty}</td><td style="padding:8px;border-bottom:1px solid #eee">${formatINR(it.price)}</td></tr>`).join('')
-    win.document.write(`<!doctype html><html><head><title>Invoice ${order.id}</title></head><body style="font-family:Inter,Arial,sans-serif;padding:32px;color:#1c1c1a">
-      <h1 style="margin:0">Sugarloom</h1><p style="color:#666">Invoice for ${order.id}</p>
+    const rows = order.items
+      .map(
+        (it) =>
+          `<tr><td style="padding:10px;border-bottom:1px solid #eee">${it.name}<div style="color:#666;font-size:12px">${it.variant || ''}</div></td><td style="padding:10px;border-bottom:1px solid #eee">${it.qty}</td><td style="padding:10px;border-bottom:1px solid #eee">${formatINR(it.price)}</td></tr>`,
+      )
+      .join('')
+    win.document.write(`<!doctype html><html><head><title>Invoice ${order.id}</title></head><body style="font-family:system-ui,sans-serif;padding:36px;color:#1E1916">
+      <h1 style="margin:0;font-family:Georgia,serif">Sugarloom Patisserie</h1>
+      <p style="color:#665D56">Order Invoice · ${order.id}</p>
       <p><strong>Placed:</strong> ${order.placedAt}<br/><strong>Customer:</strong> ${order.customer.name}<br/><strong>Payment:</strong> ${order.payment}</p>
       <table style="width:100%;border-collapse:collapse;margin-top:16px"><thead><tr><th align="left">Item</th><th align="left">Qty</th><th align="left">Price</th></tr></thead><tbody>${rows}</tbody></table>
       <div style="margin-top:20px;max-width:320px;margin-left:auto">
-        <p>Subtotal: ${formatINR(order.totals.subtotal)}</p><p>Discount: -${formatINR(order.totals.discount)}</p><p>Delivery: ${order.totals.delivery === 0 ? 'FREE' : formatINR(order.totals.delivery)}</p><p>GST: ${formatINR(order.totals.gst)}</p><h3>Grand total: ${formatINR(order.totals.grandTotal)}</h3>
+        <p>Subtotal: ${formatINR(order.totals.subtotal)}</p>
+        <p>Delivery: ${order.totals.delivery === 0 ? 'Complimentary' : formatINR(order.totals.delivery)}</p>
+        <p>GST (5%): ${formatINR(order.totals.gst)}</p>
+        <h3>Grand total: ${formatINR(order.totals.grandTotal)}</h3>
       </div>
-      <p style="color:#666;font-size:12px;margin-top:24px">Demo invoice generated from frontend sample data.</p>
       <script>window.print()</script>
     </body></html>`)
     win.document.close()
@@ -60,69 +68,120 @@ export default function OrdersPage() {
 
   return (
     <ShopLayout>
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-8 lg:px-10">
+      <section className="border-b border-line bg-linen/60">
+        <div className="container-site flex flex-col gap-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:py-12">
           <div>
-            <h1 className="font-serif text-[40px] leading-none text-ink">My Orders</h1>
-            <p className="mt-3 text-[15px] text-muted">Track, manage, and review your cake orders.</p>
-            {placedOrderId && <p className="mt-2 text-[14px] text-success">Order {placedOrderId} placed successfully (demo).</p>}
+            <p className="section-kicker">Order Concierge</p>
+            <h1 className="mt-2 font-serif text-[38px] leading-[1.08] tracking-[-0.02em] text-ink sm:text-[46px]">
+              My Orders
+            </h1>
+            <p className="mt-3 text-[15px] text-cocoa">
+              Follow your cake from our pastry bench to chilled delivery.
+            </p>
+            {placedOrderId && (
+              <p className="mt-3 inline-flex rounded-full bg-successBg px-4 py-1.5 text-[13px] font-medium text-success">
+                Order {placedOrderId} confirmed — thank you for celebrating with us!
+              </p>
+            )}
           </div>
-          <div>
-            <label className="sr-only" htmlFor="order-range">Time range</label>
-            <select id="order-range" value={range} onChange={(e) => setRange(e.target.value)} className="h-10 rounded-[6px] border border-line2 bg-white px-4 text-[14px] text-ink outline-none focus:border-rose">
+
+          <div className="relative self-start sm:self-auto">
+            <label className="sr-only" htmlFor="order-range">Filter order period</label>
+            <select
+              id="order-range"
+              value={range}
+              onChange={(e) => setRange(e.target.value)}
+              className="h-10 rounded-full border border-line2 bg-white px-4 text-[13px] font-medium text-ink outline-none focus:border-rose"
+            >
+              <option value="all">All orders</option>
               <option value="30">Last 30 days</option>
               <option value="90">Last 3 months</option>
               <option value="2026">2026</option>
-              <option value="all">All orders</option>
             </select>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10">
+      <div className="container-site py-10 sm:py-12">
         {orders.length === 0 ? (
-          <div className="rounded-[10px] border border-line bg-paper p-10 text-center">
-            <p className="font-serif text-[28px] text-ink">No orders in this period</p>
-            <p className="mt-2 text-[14px] text-muted">Try a different time range or place a new order.</p>
-            <Link to="/products" className="btn-primary mt-6 inline-flex">Shop cakes</Link>
+          <div className="rounded-[22px] border border-line bg-white p-12 text-center shadow-soft">
+            <p className="font-serif text-[28px] text-ink">No orders in this time range</p>
+            <p className="mt-2 text-[14px] text-cocoa">Switch the filter above or explore our latest signature cakes.</p>
+            <Link to="/products" className="btn-primary mt-6 inline-flex">
+              Browse Signature Cakes
+            </Link>
           </div>
         ) : (
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px] items-start">
+          <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-6">
-              {current && <OrderCard order={current} active onInvoice={onInvoice} onHelp={onHelp} onBuyAgain={() => { buyAgain(current.id); navigate('/cart') }} />}
+              {current && (
+                <OrderCard
+                  order={current}
+                  active
+                  onInvoice={onInvoice}
+                  onHelp={onHelp}
+                  onBuyAgain={() => {
+                    buyAgain(current.id)
+                    navigate('/cart')
+                  }}
+                />
+              )}
               {past.map((order) => (
-                <OrderCard key={order.id} order={order} onInvoice={onInvoice} onHelp={onHelp} onBuyAgain={() => { buyAgain(order.id); navigate('/cart') }} />
+                <OrderCard
+                  key={order.id}
+                  order={order}
+                  onInvoice={onInvoice}
+                  onHelp={onHelp}
+                  onBuyAgain={() => {
+                    buyAgain(order.id)
+                    navigate('/cart')
+                  }}
+                />
               ))}
             </div>
 
-            <aside className="space-y-6">
+            <aside className="space-y-6 xl:sticky xl:top-[96px]">
               {current && (
                 <>
-                  <div className="rounded-[10px] border border-line bg-white p-6">
-                    <h2 className="font-serif text-[26px] text-ink">Order summary</h2>
-                    <p className="mt-1 text-[13px] text-muted">For order {current.id}</p>
-                    <div className="mt-5 space-y-3 text-[14px]">
-                      <Row label={`Items (${current.items.reduce((s, i) => s + i.qty, 0)})`} value={formatINR(current.totals.subtotal)} />
-                      <Row label="Delivery" value={current.totals.delivery === 0 ? 'FREE' : formatINR(current.totals.delivery)} valueClass={current.totals.delivery === 0 ? 'text-success font-medium' : 'text-ink'} />
-                      <Row label="Discount" value={`-${formatINR(current.totals.discount)}`} valueClass="text-success" />
-                      <Row label="Tax (GST 5%)" value={formatINR(current.totals.gst)} />
+                  <div className="rounded-[22px] border border-line bg-white p-6 shadow-soft">
+                    <h2 className="font-serif text-[24px] text-ink">Active Order Total</h2>
+                    <p className="mt-1 text-[12px] text-muted">Order {current.id}</p>
+                    <div className="mt-5 space-y-2.5 text-[14px]">
+                      <Row
+                        label={`Items (${current.items.reduce((s, i) => s + i.qty, 0)})`}
+                        value={formatINR(current.totals.subtotal)}
+                      />
+                      <Row
+                        label="Chilled Delivery"
+                        value={current.totals.delivery === 0 ? 'Complimentary' : formatINR(current.totals.delivery)}
+                        valueClass={current.totals.delivery === 0 ? 'text-success font-medium' : 'text-ink'}
+                      />
+                      <Row label="GST (5%)" value={formatINR(current.totals.gst)} />
                     </div>
                     <div className="my-4 border-t border-line" />
-                    <div className="flex items-center justify-between text-[15px]">
-                      <span className="font-semibold text-ink">Grand total</span>
-                      <span className="font-semibold text-ink">{formatINR(current.totals.grandTotal)}</span>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-[14px] font-semibold text-ink">Grand Total</span>
+                      <span className="font-serif text-[26px] text-ink tabular-nums">
+                        {formatINR(current.totals.grandTotal)}
+                      </span>
                     </div>
-                    <p className="mt-3 text-[13px] text-muted">Paid via {current.payment}</p>
-                    <button onClick={() => onInvoice(current)} className="btn-secondary w-full mt-5 !py-3">Download invoice (PDF)</button>
+                    <p className="mt-2 text-[12px] text-muted">Payment method: {current.payment}</p>
+                    <button
+                      type="button"
+                      onClick={() => onInvoice(current)}
+                      className="btn-secondary w-full mt-5 !py-2.5"
+                    >
+                      Download Invoice
+                    </button>
                   </div>
 
-                  <div className="rounded-[10px] border border-line bg-white p-6">
-                    <h2 className="font-serif text-[24px] text-ink">Delivery address</h2>
-                    <p className="mt-4 text-[15px] font-semibold text-ink">{current.customer.name}</p>
-                    <p className="mt-2 text-[14px] leading-[1.8] text-muted">
-                      {current.address.line1}, {current.address.city},
+                  <div className="rounded-[22px] border border-line bg-white p-6 shadow-soft">
+                    <h2 className="font-serif text-[22px] text-ink">Delivery Address</h2>
+                    <p className="mt-3 text-[14px] font-semibold text-ink">{current.customer.name}</p>
+                    <p className="mt-1.5 text-[13px] leading-[1.8] text-cocoa">
+                      {current.address.line1}, {current.address.city}
                       <br />
-                      {current.address.state} {current.address.pincode}, {current.address.country}.
+                      {current.address.state} {current.address.pincode}, {current.address.country}
                       <br />
                       Phone: {current.customer.phone}
                     </p>
@@ -140,85 +199,102 @@ export default function OrdersPage() {
 function OrderCard({ order, active = false, onInvoice, onHelp, onBuyAgain }) {
   const isDelivered = order.status === 'delivered'
   return (
-    <article className="rounded-[10px] border border-line bg-white overflow-hidden">
-      <div className="flex flex-col gap-4 border-b border-line bg-paper px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-wrap gap-x-10 gap-y-4">
-          <Meta label="ORDER PLACED" value={formatDate(order.placedAt)} />
-          <Meta label="TOTAL" value={formatINR(order.totals.grandTotal)} />
-          <Meta label="SHIP TO" value={order.customer.name} />
+    <article className="overflow-hidden rounded-[22px] border border-line bg-white shadow-soft">
+      <div className="flex flex-col gap-4 border-b border-line bg-ivory/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          <Meta label="Placed" value={formatDate(order.placedAt)} />
+          <Meta label="Total" value={formatINR(order.totals.grandTotal)} />
+          <Meta label="Recipient" value={order.customer.name} />
         </div>
-        <div className="text-left sm:text-right">
-          <p className="text-[12px] font-semibold tracking-[0.04em] text-muted">ORDER # {order.id}</p>
-          <div className="mt-2 flex gap-4 text-[13px] text-link">
-            <button className="hover:underline" onClick={() => onInvoice(order)}>View invoice</button>
-            <Link className="hover:underline" to={`/feedback?order=${encodeURIComponent(order.id)}`}>Leave feedback</Link>
-          </div>
+        <div className="flex items-center gap-4 text-[13px]">
+          <span className="font-semibold text-muted tabular-nums">#{order.id}</span>
+          <Link className="font-medium text-link hover:underline" to={`/feedback?order=${encodeURIComponent(order.id)}`}>
+            Leave feedback
+          </Link>
         </div>
       </div>
 
       <div className="p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="font-serif text-[28px] text-ink">{isDelivered ? `Delivered on ${formatDate(order.deliveredAt || order.placedAt)}` : order.eta}</h2>
-            <p className="mt-2 text-[14px] text-muted">{isDelivered ? 'Hope it made your celebration sweeter.' : 'Your cake order is being handled with care.'}</p>
+            <h2 className="font-serif text-[26px] leading-tight text-ink">
+              {isDelivered ? `Delivered on ${formatDate(order.deliveredAt || order.placedAt)}` : order.eta}
+            </h2>
+            <p className="mt-1.5 text-[14px] text-cocoa">
+              {isDelivered
+                ? 'Hope it made your celebration unforgettable.'
+                : 'Handcrafted fresh and handled in temperature-controlled transit.'}
+            </p>
           </div>
-          <span className={`inline-flex self-start rounded-full px-4 py-2 text-[13px] font-medium ${isDelivered ? 'bg-successBg text-success' : 'bg-[#FFF3E8] text-[#B86A2B]'}`}>
-            {isDelivered ? 'Delivered' : 'In progress'}
+          <span
+            className={`inline-flex self-start rounded-full px-3.5 py-1.5 text-[12px] font-semibold ${
+              isDelivered ? 'bg-successBg text-success' : 'bg-blush text-roseDark'
+            }`}
+          >
+            {isDelivered ? 'Delivered' : 'In Progress'}
           </span>
         </div>
 
         {active && !isDelivered && (
-          <div className="mt-8">
-            <div className="relative">
-              <div className="h-2 w-full rounded-full bg-[#EBEBE8]">
-                <div className="h-2 rounded-full bg-rose" style={{ width: `${(order.statusIndex / (statusSteps.length - 1)) * 100}%` }} />
-              </div>
-              <div className="mt-4 grid grid-cols-5 gap-2">
-                {statusSteps.map((label, i) => {
-                  const st = stepState(i, order.statusIndex)
-                  return (
-                    <div key={label} className="text-center">
-                      <div className="mx-auto -mt-[30px] mb-3 flex h-[18px] w-[18px] items-center justify-center">
-                        <span className={`h-3.5 w-3.5 rounded-full border-2 ${st === 'todo' ? 'border-[#D4D4D0] bg-white' : 'border-rose bg-rose'} ${st === 'active' ? 'ring-4 ring-rose/15' : ''}`} />
-                      </div>
-                      <p className={`text-[12px] sm:text-[13px] leading-[1.4] ${st === 'todo' ? 'text-soft' : 'text-ink font-medium'}`}>{label}</p>
-                    </div>
-                  )
-                })}
-              </div>
+          <div className="mt-7">
+            <div className="h-1.5 w-full rounded-full bg-linen">
+              <div
+                className="h-1.5 rounded-full bg-rose transition-all"
+                style={{ width: `${(order.statusIndex / (statusSteps.length - 1)) * 100}%` }}
+              />
+            </div>
+            <div className="mt-3 grid grid-cols-5 gap-2">
+              {statusSteps.map((label, i) => {
+                const st = stepState(i, order.statusIndex)
+                return (
+                  <div key={label} className="text-center">
+                    <p
+                      className={`text-[11px] sm:text-[12px] leading-snug ${
+                        st === 'todo' ? 'text-soft' : 'font-semibold text-ink'
+                      }`}
+                    >
+                      {label}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           </div>
         )}
 
-        <div className="mt-8 space-y-5 border-t border-line pt-6">
+        <div className="mt-7 space-y-5 border-t border-line pt-6">
           {order.items.map((item, idx) => (
-            <div key={idx} className="flex flex-col gap-6 lg:flex-row lg:items-start">
-              <div className="flex gap-5 min-w-0 flex-1">
-                <img src={item.image || (idx === 0 ? orderImg : pastImg)} alt={item.name} className="h-[100px] w-[100px] rounded-[8px] object-cover bg-paper shrink-0" />
+            <div key={idx} className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <img
+                  src={item.image || (idx === 0 ? orderImg : pastImg)}
+                  alt={item.name}
+                  className="h-[88px] w-[88px] shrink-0 rounded-[14px] border border-line bg-linen object-cover"
+                />
                 <div className="min-w-0">
-                  <h3 className="text-[20px] font-semibold text-ink">{item.name}</h3>
-                  <p className="mt-2 text-[14px] text-muted">{item.variant}</p>
-                  <p className="mt-2 text-[14px] text-muted">Qty: {item.qty}</p>
-                  <p className="mt-3 text-[18px] font-semibold text-ink">{formatINR(item.price)}</p>
+                  <h3 className="font-serif text-[20px] leading-snug text-ink">{item.name}</h3>
+                  <p className="mt-1 text-[13px] text-cocoa">{item.variant}</p>
+                  <p className="mt-1 text-[13px] text-muted">
+                    Qty {item.qty} · <span className="font-semibold text-ink tabular-nums">{formatINR(item.price)}</span>
+                  </p>
                 </div>
               </div>
-              {active && idx === 0 && (
-                <div className="flex w-full flex-col gap-3 lg:w-[220px]">
-                  <button onClick={() => onHelp(order)} className="btn-primary !py-3 !px-5 w-full">Get support</button>
-                  <button onClick={() => onInvoice(order)} className="btn-secondary !py-3 !px-5 w-full">Download invoice</button>
-                </div>
-              )}
             </div>
           ))}
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-line bg-[#FCFBFA] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14px] text-muted">Need help with this order?</p>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-link">
-          <button className="hover:underline" onClick={() => onHelp(order)}>Get support</button>
-          <button className="hover:underline" onClick={onBuyAgain}>Buy again</button>
-          <button className="hover:underline" onClick={() => onInvoice(order)}>Invoice</button>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-ivory/50 px-6 py-3.5">
+        <button type="button" onClick={() => onHelp(order)} className="text-[13px] font-semibold text-ink hover:text-rose">
+          Need help with this order? →
+        </button>
+        <div className="flex items-center gap-4 text-[13px] font-semibold">
+          <button type="button" className="text-cocoa hover:text-ink" onClick={() => onInvoice(order)}>
+            Invoice
+          </button>
+          <button type="button" className="rounded-full bg-ink px-4 py-1.5 text-ivory transition-colors hover:bg-rose" onClick={onBuyAgain}>
+            Order again
+          </button>
         </div>
       </div>
     </article>
@@ -228,8 +304,8 @@ function OrderCard({ order, active = false, onInvoice, onHelp, onBuyAgain }) {
 function Meta({ label, value }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold tracking-[0.08em] text-soft uppercase">{label}</p>
-      <p className="mt-1 text-[14px] text-ink">{value}</p>
+      <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-soft">{label}</p>
+      <p className="mt-0.5 text-[13px] font-medium text-ink tabular-nums">{value}</p>
     </div>
   )
 }
@@ -238,7 +314,7 @@ function Row({ label, value, valueClass = 'text-ink' }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <span className="text-muted">{label}</span>
-      <span className={valueClass}>{value}</span>
+      <span className={`tabular-nums ${valueClass}`}>{value}</span>
     </div>
   )
 }
@@ -247,5 +323,5 @@ function formatDate(value) {
   if (!value) return '-'
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return value
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }

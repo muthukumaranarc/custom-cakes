@@ -2,17 +2,17 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { products as catalog } from '../data/products'
 
 const StoreContext = createContext(null)
-const STORAGE_KEY = 'sugarloom_store_v1'
+const STORAGE_KEY = 'sugarloom_store_v2'
 
 const defaultState = {
-  cart: [], // {id, kind:'product'|'custom', productId?, name, price, qty, image, meta}
-  wishlist: {}, // productId: true
+  cart: [],
+  wishlist: {},
   orders: [
     {
       id: 'SL-2026-1048',
       placedAt: '2026-04-12',
       deliveredAt: null,
-      eta: 'Arriving Tomorrow by 7 PM',
+      eta: 'Arriving Today by 7:00 PM',
       status: 'out_for_delivery',
       statusIndex: 3,
       customer: { name: 'Muthu Kumaran', phone: '+91 98765 43210' },
@@ -26,14 +26,13 @@ const defaultState = {
       items: [
         {
           name: 'Midnight Chocolate Truffle Cake',
-          variant: '1 kg | Eggless | Message: "Happy Birthday!"',
+          variant: '1 kg · Eggless · "Happy Birthday!"',
           qty: 1,
           price: 1499,
-          mrp: 1899,
           imageKey: 'order-cake',
         },
       ],
-      totals: { subtotal: 1499, delivery: 0, discount: 400, gst: 75, grandTotal: 1174 },
+      totals: { subtotal: 1499, delivery: 0, discount: 0, gst: 75, grandTotal: 1574 },
       payment: 'UPI',
     },
     {
@@ -53,15 +52,14 @@ const defaultState = {
       },
       items: [
         {
-          name: 'Classic Vanilla Wedding Cake',
-          variant: '2 tier | Custom message',
+          name: 'Classic Ivory Wedding Tier',
+          variant: '1.5 kg · Custom floral message',
           qty: 1,
           price: 2999,
-          mrp: 3499,
           imageKey: 'product-2',
         },
       ],
-      totals: { subtotal: 2999, delivery: 0, discount: 500, gst: 125, grandTotal: 2624 },
+      totals: { subtotal: 2999, delivery: 0, discount: 0, gst: 150, grandTotal: 3149 },
       payment: 'UPI',
     },
   ],
@@ -78,7 +76,6 @@ function loadState() {
     return {
       ...defaultState,
       ...parsed,
-      // always keep demo orders present if missing
       orders: parsed.orders && parsed.orders.length ? parsed.orders : defaultState.orders,
       user: { ...defaultState.user, ...(parsed.user || {}) },
     }
@@ -99,13 +96,13 @@ export function StoreProvider({ children }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     } catch {
-      // ignore storage errors (demo)
+      // ignore storage errors
     }
   }, [state])
 
   useEffect(() => {
     if (!toast) return
-    const t = window.setTimeout(() => setToast(null), 2200)
+    const t = window.setTimeout(() => setToast(null), 2600)
     return () => window.clearTimeout(t)
   }, [toast])
 
@@ -114,10 +111,9 @@ export function StoreProvider({ children }) {
   const api = useMemo(() => {
     const cartCount = state.cart.reduce((sum, i) => sum + i.qty, 0)
     const cartSubtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0)
-    const cartDiscount = state.cart.reduce((sum, i) => sum + Math.max(0, (i.mrp || i.price) - i.price) * i.qty, 0)
-    const cartDelivery = cartSubtotal > 1500 || cartSubtotal === 0 ? 0 : 49
-    const cartGst = Math.round((cartSubtotal - cartDiscount) * 0.05)
-    const cartTotal = Math.max(0, cartSubtotal - cartDiscount + cartDelivery + cartGst)
+    const cartDelivery = cartSubtotal >= 1500 || cartSubtotal === 0 ? 0 : 75
+    const cartGst = Math.round(cartSubtotal * 0.05)
+    const cartTotal = cartSubtotal + cartDelivery + cartGst
 
     return {
       state,
@@ -126,16 +122,33 @@ export function StoreProvider({ children }) {
       dismissToast: () => setToast(null),
       cartCount,
       cartSubtotal,
-      cartDiscount,
+      cartDiscount: 0,
       cartDelivery,
       cartGst,
       cartTotal,
 
-      addProductToCart(productId, qty = 1) {
+      addProductToCart(productId, qty = 1, options = {}) {
         const product = catalog.find((p) => p.id === productId)
         if (!product) return
+
+        const selectedWeight = options.weight || product.weights?.[1] || product.weights?.[0]
+        const weightLabel = selectedWeight?.label || '1 kg'
+        const unitPrice = selectedWeight?.price ?? product.price
+        const dietaryPref = options.dietary || (product.dietary.includes('Eggless') ? 'Eggless' : 'Classic')
+        const inscription = (options.inscription || '').trim()
+
+        const variantMeta = [
+          weightLabel,
+          dietaryPref,
+          inscription ? `Message: "${inscription}"` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+
+        const variantKey = `${productId}_${weightLabel}_${dietaryPref}_${inscription}`
+
         setState((s) => {
-          const existing = s.cart.find((i) => i.kind === 'product' && i.productId === productId)
+          const existing = s.cart.find((i) => i.kind === 'product' && i.variantKey === variantKey)
           if (existing) {
             return {
               ...s,
@@ -152,33 +165,32 @@ export function StoreProvider({ children }) {
                 id: uid('cart'),
                 kind: 'product',
                 productId,
+                variantKey,
                 name: product.name,
-                price: product.price,
-                mrp: product.mrp,
+                price: unitPrice,
                 qty,
                 image: product.image,
-                meta: product.note,
+                meta: variantMeta,
               },
             ],
           }
         })
-        notify('Added to cart')
+        notify(`${product.name} added to bag`)
       },
 
       addCustomCakeToCart(config) {
         const item = {
           id: uid('cart'),
           kind: 'custom',
-          name: `Custom ${config.shape} Cake (${config.size.label})`,
-          price: config.total,
-          mrp: config.total,
+          name: `Bespoke ${config.shape} Cake (${config.size.label})`,
+          price: config.unitPrice || config.total,
           qty: config.qty || 1,
           image: config.image,
-          meta: `${config.flavor} • ${config.filling} • ${config.frosting}${config.deliveryDate ? ` • ${config.deliveryDate}` : ''}`,
+          meta: `${config.flavor} · ${config.filling} · ${config.frosting}${config.deliveryDate ? ` · ${config.deliveryDate}` : ''}`,
           details: config,
         }
         setState((s) => ({ ...s, cart: [...s.cart, item] }))
-        notify('Custom cake added to cart')
+        notify('Custom cake added to bag')
       },
 
       updateCartQty(itemId, qty) {
@@ -192,6 +204,7 @@ export function StoreProvider({ children }) {
 
       removeFromCart(itemId) {
         setState((s) => ({ ...s, cart: s.cart.filter((i) => i.id !== itemId) }))
+        notify('Item removed from bag')
       },
 
       clearCart() {
@@ -210,34 +223,32 @@ export function StoreProvider({ children }) {
       placeOrder({ customer, address, payment, deliveryDate, note }) {
         const orderId = `SL-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
         const subtotal = cartSubtotal
-        const discount = cartDiscount
         const delivery = cartDelivery
         const gst = cartGst
         const grandTotal = cartTotal
         const items = state.cart.map((i) => ({
           name: i.name,
-          variant: i.meta || (i.details ? `${i.details.flavor} / ${i.details.frosting}` : 'Standard'),
+          variant: i.meta || (i.details ? `${i.details.flavor} · ${i.details.frosting}` : 'Signature'),
           qty: i.qty,
           price: i.price,
-          mrp: i.mrp || i.price,
           image: i.image,
         }))
         const order = {
           id: orderId,
           placedAt: new Date().toISOString().slice(0, 10),
           deliveredAt: null,
-          eta: deliveryDate ? `Scheduled for ${deliveryDate}` : 'Arriving soon',
+          eta: deliveryDate ? `Scheduled for ${deliveryDate}` : 'Scheduled for tomorrow',
           status: 'placed',
           statusIndex: 0,
           customer,
           address,
           items,
-          totals: { subtotal, delivery, discount, gst, grandTotal },
+          totals: { subtotal, delivery, discount: 0, gst, grandTotal },
           payment,
           note: note || '',
         }
         setState((s) => ({ ...s, orders: [order, ...s.orders], cart: [] }))
-        notify('Order placed (demo)')
+        notify(`Order ${orderId} confirmed`)
         return order
       },
 
@@ -245,38 +256,59 @@ export function StoreProvider({ children }) {
         const order = state.orders.find((o) => o.id === orderId)
         if (!order) return
         setState((s) => {
-          const additions = order.items.map((it) => ({
-            id: uid('cart'),
-            kind: 'product',
-            name: it.name,
-            price: it.price,
-            mrp: it.mrp || it.price,
-            qty: it.qty || 1,
-            image: it.image || catalog[0].image,
-            meta: it.variant || 'Reorder',
-          }))
+          const additions = order.items.map((it) => {
+            const matched = catalog.find((p) => p.name === it.name)
+            return {
+              id: uid('cart'),
+              kind: 'product',
+              productId: matched?.id,
+              name: it.name,
+              price: it.price,
+              qty: it.qty || 1,
+              image: it.image || matched?.image || catalog[0].image,
+              meta: it.variant || 'Reorder',
+            }
+          })
           return { ...s, cart: [...s.cart, ...additions] }
         })
-        notify('Items added to cart')
+        notify('Items added to bag')
       },
 
       submitFeedback(entry) {
-        setState((s) => ({ ...s, feedback: [{ id: uid('fb'), createdAt: new Date().toISOString(), ...entry }, ...s.feedback] }))
-        notify('Feedback submitted (saved locally)')
+        setState((s) => ({
+          ...s,
+          feedback: [{ id: uid('fb'), createdAt: new Date().toISOString(), ...entry }, ...s.feedback],
+        }))
+        notify('Thank you for your feedback')
       },
 
       subscribeNewsletter(email) {
-        setState((s) => ({ ...s, newsletter: [{ email, at: new Date().toISOString() }, ...s.newsletter.filter((n) => n.email !== email)] }))
-        notify('Subscribed (demo)')
+        setState((s) => ({
+          ...s,
+          newsletter: [{ email, at: new Date().toISOString() }, ...s.newsletter.filter((n) => n.email !== email)],
+        }))
+        notify('Welcome to Sugarloom tasting notes')
       },
 
       signOut() {
         setState((s) => ({ ...s, user: { ...s.user, signedIn: false } }))
-        notify('Signed out (demo)')
+        notify('Signed out')
       },
+
       signIn() {
         setState((s) => ({ ...s, user: { ...s.user, signedIn: true } }))
-        notify('Signed in (demo)')
+        notify('Signed in')
+      },
+
+      resetDemoData() {
+        try {
+          localStorage.removeItem(STORAGE_KEY)
+          localStorage.removeItem('sugarloom_custom_draft')
+        } catch {
+          // ignore
+        }
+        setState(defaultState)
+        notify('Storefront data reset')
       },
     }
   }, [state, toast])

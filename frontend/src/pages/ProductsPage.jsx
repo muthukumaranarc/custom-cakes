@@ -1,58 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import ShopLayout from '../components/layout/ShopLayout'
+import ProductDetailModal from '../components/shop/ProductDetailModal'
 import { products as allProducts } from '../data/products'
 import { useStore } from '../context/StoreContext'
-import { formatINR, calcDiscountPercent } from '../utils/format'
+import { formatINR } from '../utils/format'
 
-const ratingOptions = [
-  { label: '4★ & Up', value: 4 },
-  { label: '3★ & Up', value: 3 },
-  { label: '2★ & Up', value: 2 },
-]
-
-const priceOptions = [
-  { label: 'Under ₹500', min: 0, max: 500 },
-  { label: '₹500 - ₹1,000', min: 500, max: 1000 },
-  { label: '₹1,000 - ₹2,000', min: 1000, max: 2000 },
-  { label: '₹2,000 - ₹5,000', min: 2000, max: 5000 },
-  { label: 'Over ₹5,000', min: 5000, max: Infinity },
-]
-
-const categoryOptions = [...new Set(allProducts.map((p) => p.category))]
+const categoryTabs = ['All Cakes', ...new Set(allProducts.map((p) => p.category))]
 const dietaryOptions = ['Eggless', 'Sugar-Free', 'Gluten-Free']
-
-function Stars({ value }) {
-  const full = Math.floor(value)
-  return (
-    <span className="text-gold text-[14px] tracking-[1px]" aria-label={`${value} out of 5 stars`}>
-      {'★'.repeat(full)}
-      {'☆'.repeat(5 - full)}
-    </span>
-  )
-}
 
 export default function ProductsPage() {
   const { addProductToCart, toggleWishlist, state } = useStore()
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') || '')
-  const [sort, setSort] = useState('featured')
-  const [delivery, setDelivery] = useState([])
-  const [minRating, setMinRating] = useState(0)
-  const [priceRange, setPriceRange] = useState(null)
-  const [categories, setCategories] = useState([])
+  const [selectedCategory, setSelectedCategory] = useState('All Cakes')
   const [dietary, setDietary] = useState([])
-  const [dealsOnly, setDealsOnly] = useState(false)
-  const [inStockOnly, setInStockOnly] = useState(false)
-  const [minPrice, setMinPrice] = useState('')
-  const [maxPrice, setMaxPrice] = useState('')
+  const [deliveryOnly, setDeliveryOnly] = useState(false)
+  const [sort, setSort] = useState('featured')
+  const [activeProduct, setActiveProduct] = useState(null)
 
   useEffect(() => {
     setQuery(searchParams.get('q') || '')
   }, [searchParams])
 
-  const toggle = (list, setList, value) => {
-    setList((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]))
+  const toggleDietary = (value) => {
+    setDietary((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]))
   }
 
   const products = useMemo(() => {
@@ -60,91 +32,95 @@ export default function ProductsPage() {
     const q = query.trim().toLowerCase()
     if (q) {
       list = list.filter((p) =>
-        [p.name, p.category, p.note, ...(p.dietary || [])].join(' ').toLowerCase().includes(q),
+        [p.name, p.category, p.note, p.tastingNotes, ...(p.dietary || [])]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
       )
     }
-    if (delivery.includes('tomorrow')) list = list.filter((p) => p.delivery.toLowerCase().includes('tomorrow'))
-    if (delivery.includes('2days')) list = list.filter((p) => p.delivery.toLowerCase().includes('2 days'))
-    if (minRating) list = list.filter((p) => p.rating >= minRating)
-    if (priceRange) list = list.filter((p) => p.price >= priceRange.min && p.price < priceRange.max)
-    if (minPrice !== '') list = list.filter((p) => p.price >= Number(minPrice))
-    if (maxPrice !== '') list = list.filter((p) => p.price <= Number(maxPrice))
-    if (categories.length) list = list.filter((p) => categories.includes(p.category))
-    if (dietary.length) list = list.filter((p) => dietary.some((d) => p.dietary.includes(d)))
-    if (dealsOnly) list = list.filter((p) => p.discount)
-    if (inStockOnly) list = list.filter((p) => p.inStock !== false)
+    if (selectedCategory !== 'All Cakes') {
+      list = list.filter((p) => p.category === selectedCategory)
+    }
+    if (dietary.length) {
+      list = list.filter((p) => dietary.every((d) => p.dietary.includes(d)))
+    }
+    if (deliveryOnly) {
+      list = list.filter((p) => p.deliveryKey === 'tomorrow')
+    }
 
     if (sort === 'price-low') list.sort((a, b) => a.price - b.price)
     if (sort === 'price-high') list.sort((a, b) => b.price - a.price)
     if (sort === 'rating') list.sort((a, b) => b.rating - a.rating)
     return list
-  }, [query, sort, delivery, minRating, priceRange, categories, dietary, dealsOnly, inStockOnly, minPrice, maxPrice])
+  }, [query, selectedCategory, dietary, deliveryOnly, sort])
+
+  const hasActiveFilters =
+    query.trim() !== '' || selectedCategory !== 'All Cakes' || dietary.length > 0 || deliveryOnly
 
   const clearFilters = () => {
-    setDelivery([])
-    setMinRating(0)
-    setPriceRange(null)
-    setCategories([])
-    setDietary([])
-    setDealsOnly(false)
-    setInStockOnly(false)
-    setMinPrice('')
-    setMaxPrice('')
     setQuery('')
+    setSelectedCategory('All Cakes')
+    setDietary([])
+    setDeliveryOnly(false)
+    setSort('featured')
     setSearchParams({})
   }
 
-  const applyManualPrice = () => {
-    // manual min/max is already applied via state; this button makes intent explicit on mobile
-    setPriceRange(null)
-  }
-
-  const activeQuery = query.trim()
-
   return (
     <ShopLayout>
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <p className="text-[14px] text-muted">
-            <span className="text-ink font-medium">{products.length}</span> of {allProducts.length} products
-            {activeQuery ? (
-              <>
-                {' '}for <span className="font-semibold text-rose">&quot;{activeQuery}&quot;</span>
-              </>
-            ) : (
-              <> in <span className="font-semibold text-rose">Custom Cakes</span></>
-            )}
-          </p>
-          <div className="flex items-center gap-3">
-            <label className="text-[14px] text-muted" htmlFor="sort">Sort by:</label>
-            <select
-              id="sort"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="h-10 rounded-[6px] border border-line2 bg-white px-3 text-[14px] text-ink outline-none focus:border-rose"
-            >
-              <option value="featured">Featured</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="rating">Customer Rating</option>
-            </select>
+      {/* Editorial Menu Header */}
+      <section className="border-b border-line bg-linen/60">
+        <div className="container-site py-10 sm:py-12">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="section-kicker">Seasonal Menu</p>
+              <h1 className="mt-2 font-serif text-[38px] leading-[1.08] tracking-[-0.02em] text-ink sm:text-[48px]">
+                Signature Celebration Cakes
+              </h1>
+              <p className="mt-3 max-w-[560px] text-[15px] leading-[1.75] text-cocoa">
+                Handcrafted daily in small batches. Select any cake to choose serving weight, eggless recipe, and custom plaque message.
+              </p>
+            </div>
+            <Link to="/custom-cake" className="btn-secondary self-start lg:self-auto">
+              Or Design From Scratch →
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 lg:px-10">
-        <div className="flex flex-col gap-8 lg:flex-row">
-          <aside className="w-full shrink-0 lg:w-[260px]">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-[22px] font-serif text-ink">Filters</h2>
-              <button onClick={clearFilters} className="text-[13px] text-link hover:underline">Clear all</button>
+      {/* Filter & Sort Controls */}
+      <section className="border-b border-line bg-white/80">
+        <div className="container-site py-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Category Pills */}
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Cake categories">
+              {categoryTabs.map((cat) => {
+                const active = selectedCategory === cat
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`rounded-full px-4 py-2 text-[13px] font-medium transition-all ${
+                      active
+                        ? 'bg-ink text-ivory shadow-soft'
+                        : 'border border-line2 bg-ivory/70 text-cocoa hover:border-ink hover:text-ink'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                )
+              })}
             </div>
 
-            <div className="space-y-6">
-              <FilterBlock title="Search">
-                <label className="sr-only" htmlFor="product-search">Search products</label>
+            {/* Search & Sort */}
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 sm:w-[240px] sm:flex-none">
+                <label htmlFor="catalog-search" className="sr-only">Filter cakes</label>
                 <input
-                  id="product-search"
+                  id="catalog-search"
                   type="text"
                   value={query}
                   onChange={(e) => {
@@ -155,160 +131,213 @@ export default function ProductsPage() {
                     else next.delete('q')
                     setSearchParams(next, { replace: true })
                   }}
-                  placeholder="Search cakes..."
-                  className="h-10 w-full rounded-[6px] border border-line2 bg-white px-3 text-[14px] outline-none focus:border-rose"
+                  placeholder="Filter by flavor or theme..."
+                  className="h-10 w-full rounded-full border border-line2 bg-ivory px-4 pr-9 text-[13px] text-ink placeholder:text-soft outline-none focus:border-rose"
                 />
-              </FilterBlock>
-
-              <FilterBlock title="Delivery Day">
-                <label className="flex items-center gap-3 text-[14px] text-ink/85">
-                  <input type="checkbox" className="h-4 w-4 accent-rose" checked={delivery.includes('tomorrow')} onChange={() => toggle(delivery, setDelivery, 'tomorrow')} />
-                  Get It by Tomorrow
-                </label>
-                <label className="mt-3 flex items-center gap-3 text-[14px] text-ink/85">
-                  <input type="checkbox" className="h-4 w-4 accent-rose" checked={delivery.includes('2days')} onChange={() => toggle(delivery, setDelivery, '2days')} />
-                  Get It in 2 Days
-                </label>
-              </FilterBlock>
-
-              <FilterBlock title="Customer Reviews">
-                {ratingOptions.map((r) => (
+                {query && (
                   <button
-                    key={r.value}
-                    onClick={() => setMinRating((v) => (v === r.value ? 0 : r.value))}
-                    className={`mt-2 flex w-full items-center gap-2 text-[14px] ${minRating === r.value ? 'text-ink font-medium' : 'text-muted hover:text-ink'}`}
+                    type="button"
+                    onClick={() => {
+                      setQuery('')
+                      const next = new URLSearchParams(searchParams)
+                      next.delete('q')
+                      setSearchParams(next, { replace: true })
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-soft hover:text-ink"
                   >
-                    <span className="text-gold">{'★'.repeat(r.value)}{'☆'.repeat(5 - r.value)}</span>
-                    <span>&amp; Up</span>
+                    ✕
                   </button>
-                ))}
-              </FilterBlock>
+                )}
+              </div>
 
-              <FilterBlock title="Price">
-                {priceOptions.map((p) => (
+              <div className="relative">
+                <label className="sr-only" htmlFor="sort">Sort cakes</label>
+                <select
+                  id="sort"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="h-10 rounded-full border border-line2 bg-white px-4 text-[13px] font-medium text-ink outline-none transition-colors focus:border-rose"
+                >
+                  <option value="featured">Sort: Featured</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Dietary & Tomorrow Delivery Row */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[12px] font-medium text-muted">Preferences:</span>
+              {dietaryOptions.map((d) => {
+                const active = dietary.includes(d)
+                return (
                   <button
-                    key={p.label}
-                    onClick={() => { setPriceRange((v) => (v?.label === p.label ? null : p)); setMinPrice(''); setMaxPrice('') }}
-                    className={`block mt-2 text-[14px] text-left ${priceRange?.label === p.label ? 'text-rose font-medium' : 'text-muted hover:text-ink'}`}
+                    key={d}
+                    type="button"
+                    onClick={() => toggleDietary(d)}
+                    aria-pressed={active}
+                    className={`rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors ${
+                      active
+                        ? 'border-rose bg-blush text-roseDark'
+                        : 'border-line bg-white text-cocoa hover:border-rose/50'
+                    }`}
                   >
-                    {p.label}
-                  </button>
-                ))}
-                <div className="mt-4 flex items-center gap-2">
-                  <label className="sr-only" htmlFor="min-price">Min price</label>
-                  <input id="min-price" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="Min" inputMode="numeric" className="h-9 w-[72px] rounded-[4px] border border-line2 px-3 text-[13px] outline-none focus:border-rose" />
-                  <label className="sr-only" htmlFor="max-price">Max price</label>
-                  <input id="max-price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max" inputMode="numeric" className="h-9 w-[72px] rounded-[4px] border border-line2 px-3 text-[13px] outline-none focus:border-rose" />
-                  <button onClick={applyManualPrice} className="h-9 rounded-[4px] border border-line2 px-3 text-[13px] font-medium text-ink hover:bg-cream">Go</button>
-                </div>
-              </FilterBlock>
-
-              <FilterBlock title="Category">
-                {categoryOptions.map((c) => (
-                  <label key={c} className="mt-3 flex items-center gap-3 text-[14px] text-ink/85">
-                    <input type="checkbox" className="h-4 w-4 accent-rose" checked={categories.includes(c)} onChange={() => toggle(categories, setCategories, c)} />
-                    {c}
-                  </label>
-                ))}
-              </FilterBlock>
-
-              <FilterBlock title="Dietary Preference">
-                {dietaryOptions.map((d) => (
-                  <label key={d} className="mt-3 flex items-center gap-3 text-[14px] text-ink/85">
-                    <input type="checkbox" className="h-4 w-4 accent-rose" checked={dietary.includes(d)} onChange={() => toggle(dietary, setDietary, d)} />
                     {d}
-                  </label>
-                ))}
-              </FilterBlock>
-
-              <FilterBlock title="Deals & Availability" last>
-                <label className="flex items-center gap-3 text-[14px] text-ink/85">
-                  <input type="checkbox" className="h-4 w-4 accent-rose" checked={dealsOnly} onChange={(e) => setDealsOnly(e.target.checked)} />
-                  Discounts Available
-                </label>
-                <label className="mt-3 flex items-center gap-3 text-[14px] text-ink/85">
-                  <input type="checkbox" className="h-4 w-4 accent-rose" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} />
-                  In Stock Only
-                </label>
-              </FilterBlock>
-            </div>
-          </aside>
-
-          <section className="min-w-0 flex-1">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <h1 className="font-serif text-[32px] text-ink">Results</h1>
-              <p className="hidden text-[13px] text-muted sm:block">Prices shown are estimates. Final quote confirmed at checkout.</p>
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => setDeliveryOnly((v) => !v)}
+                aria-pressed={deliveryOnly}
+                className={`rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors ${
+                  deliveryOnly
+                    ? 'border-rose bg-blush text-roseDark'
+                    : 'border-line bg-white text-cocoa hover:border-rose/50'
+                }`}
+              >
+                Next-day delivery
+              </button>
             </div>
 
-            {products.length === 0 ? (
-              <div className="rounded-[10px] border border-line bg-paper p-10 text-center">
-                <p className="font-serif text-[24px] text-ink">No cakes match these filters</p>
-                <p className="mt-2 text-[14px] text-muted">Try clearing a filter or searching for something else.</p>
-                <button onClick={clearFilters} className="btn-primary mt-6">Clear filters</button>
-              </div>
-            ) : (
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {products.map((p) => {
-                  const wished = !!state.wishlist[p.id]
-                  return (
-                    <article key={p.id} className="group rounded-[8px] border border-line bg-white overflow-hidden hover:shadow-soft transition-shadow">
-                      <div className="relative bg-paper aspect-square overflow-hidden">
-                        <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                        {p.badge && (
-                          <span className="absolute left-3 top-3 rounded-[4px] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-ink shadow-soft">
-                            {p.badge}
-                          </span>
-                        )}
-                        <button
-                          onClick={() => toggleWishlist(p.id)}
-                          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-                          aria-pressed={wished}
-                          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[16px] shadow-soft hover:text-rose"
-                        >
-                          <span className={wished ? 'text-rose' : 'text-muted'}>{wished ? '♥' : '♡'}</span>
-                        </button>
-                      </div>
-                      <div className="p-4">
-                        <h3 className="text-[17px] font-medium leading-[1.4] text-ink min-h-[44px]">{p.name}</h3>
-                        <div className="mt-2 flex items-center gap-2">
-                          <Stars value={p.rating} />
-                          <span className="text-[13px] font-medium text-ink">{p.rating}</span>
-                          <span className="text-[13px] text-soft">({p.reviews})</span>
-                        </div>
-                        <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <span className="text-[24px] font-semibold text-ink">{formatINR(p.price)}</span>
-                          <span className="text-[13px] text-soft">M.R.P:</span>
-                          <span className="text-[13px] text-soft line-through">{formatINR(p.mrp)}</span>
-                          <span className="text-[13px] font-medium text-success">
-                            ({calcDiscountPercent(p.mrp, p.price)}% off)
-                          </span>
-                        </div>
-                        <p className="mt-2 text-[13px] font-medium text-ink/80">{p.delivery}</p>
-                        <p className="mt-1 text-[13px] text-muted">{p.note}</p>
-                        <button
-                          onClick={() => addProductToCart(p.id, 1)}
-                          className="mt-4 inline-flex items-center justify-center rounded-full bg-[#F7E7D9] px-5 py-2.5 text-[14px] font-medium text-ink hover:bg-[#F0DACA] transition-colors"
-                        >
-                          Add to cart
-                        </button>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            )}
-          </section>
+            <div className="flex items-center gap-4 text-[13px] text-muted">
+              <span className="tabular-nums">
+                Showing <strong className="text-ink">{products.length}</strong> of {allProducts.length} cakes
+              </span>
+              {hasActiveFilters && (
+                <button type="button" onClick={clearFilters} className="font-medium text-rose hover:underline">
+                  Reset all
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
-    </ShopLayout>
-  )
-}
+      </section>
 
-function FilterBlock({ title, children, last }) {
-  return (
-    <div className={last ? '' : 'border-b border-line pb-6'}>
-      <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
-      <div className="mt-3">{children}</div>
-    </div>
+      {/* Catalog Grid */}
+      <section className="container-site py-10 sm:py-14">
+        {products.length === 0 ? (
+          <div className="rounded-[22px] border border-line bg-white p-12 text-center shadow-soft">
+            <p className="font-serif text-[28px] text-ink">No cakes match those filters</p>
+            <p className="mt-2 text-[14px] text-cocoa">
+              Try resetting your filters or build a bespoke recipe in our Custom Studio.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button type="button" onClick={clearFilters} className="btn-primary">
+                Reset Filters
+              </button>
+              <Link to="/custom-cake" className="btn-secondary">
+                Open Custom Studio
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((p) => {
+              const wished = !!state.wishlist[p.id]
+              return (
+                <article
+                  key={p.id}
+                  className="group flex flex-col justify-between overflow-hidden rounded-[20px] border border-line bg-white p-3.5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card"
+                >
+                  <div>
+                    <div className="relative aspect-square overflow-hidden rounded-[14px] bg-linen">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(p)}
+                        className="block h-full w-full text-left focus:outline-none"
+                        aria-label={`Inspect ${p.name}`}
+                      >
+                        <img
+                          src={p.image}
+                          alt={p.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        />
+                      </button>
+
+                      {p.badge && (
+                        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-ivory/95 px-3 py-1 text-[11px] font-semibold tracking-[0.04em] text-ink shadow-soft backdrop-blur-sm">
+                          {p.badge}
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => toggleWishlist(p.id)}
+                        aria-label={wished ? 'Remove from saved' : 'Save cake'}
+                        aria-pressed={wished}
+                        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-ivory/95 text-[16px] shadow-soft backdrop-blur-sm transition-transform hover:scale-105"
+                      >
+                        <span className={wished ? 'text-rose' : 'text-cocoa'}>{wished ? '♥' : '♡'}</span>
+                      </button>
+                    </div>
+
+                    <div className="px-2 pt-4">
+                      <div className="flex items-center justify-between gap-2 text-[12px] text-muted">
+                        <span>{p.category}</span>
+                        <span className="inline-flex items-center gap-1 font-medium text-ink tabular-nums">
+                          <span className="text-gold">★</span> {p.rating}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveProduct(p)}
+                        className="mt-1.5 block text-left"
+                      >
+                        <h2 className="font-serif text-[22px] leading-[1.2] text-ink transition-colors group-hover:text-rose">
+                          {p.name}
+                        </h2>
+                      </button>
+
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-[1.6] text-cocoa">
+                        {p.tastingNotes}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 px-2 pb-1">
+                    <div className="flex items-center justify-between border-t border-line/80 pt-4">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-[0.08em] text-muted">
+                          {p.weights?.[1]?.label || '1 kg'} · {p.note}
+                        </p>
+                        <p className="mt-0.5 font-serif text-[23px] leading-none text-ink tabular-nums">
+                          {formatINR(p.price)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setActiveProduct(p)}
+                          className="rounded-full border border-line2 px-3.5 py-2 text-[12px] font-semibold text-ink transition-colors hover:border-ink"
+                        >
+                          Options
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addProductToCart(p.id, 1)}
+                          className="rounded-full bg-ink px-4 py-2 text-[12px] font-semibold text-ivory transition-colors hover:bg-rose"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <ProductDetailModal product={activeProduct} onClose={() => setActiveProduct(null)} />
+    </ShopLayout>
   )
 }

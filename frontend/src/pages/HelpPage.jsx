@@ -3,42 +3,41 @@ import { Link, useLocation } from 'react-router-dom'
 import ShopLayout from '../components/layout/ShopLayout'
 
 const supportCards = [
-  { title: 'WhatsApp support', text: 'Fastest help for orders & custom cakes.', action: 'Message us', href: 'https://wa.me/919876543210' },
-  { title: 'Call us', text: 'Mon–Sat, 9 AM – 7 PM. +91 98765 43210', action: 'Call now', href: 'tel:+919876543210' },
-  { title: 'Email support', text: 'We reply within 24 hours.', action: 'hello@sugarloom.com', href: 'mailto:hello@sugarloom.com' },
-  { title: 'Order help', text: 'Track, cancel (demo), or ask about an order.', action: 'Go to orders', href: '/orders', internal: true },
+  { title: 'WhatsApp Studio', text: 'Fastest way to share sketches or adjust a slot.', action: 'Message us', href: 'https://wa.me/919876543210' },
+  { title: 'Call Atelier', text: 'Tue–Sun, 9 AM – 8 PM · +91 98765 43210', action: 'Call now', href: 'tel:+919876543210' },
+  { title: 'Email Concierge', text: 'Detailed wedding & corporate quotes within 24h.', action: 'hello@sugarloom.com', href: 'mailto:hello@sugarloom.com' },
+  { title: 'Order Status', text: 'Check baking & chilled delivery progress.', action: 'Go to orders', href: '/orders', internal: true },
 ]
 
 const faqs = [
   {
-    q: 'How do I place a custom cake order?',
-    a: 'Choose a cake from Products or click "Design Your Cake". Share your size, flavour, theme, and delivery date. We will confirm the design and price before baking (backend confirmation in production).',
+    q: 'How far in advance should I order a custom cake?',
+    a: 'Signature cakes can be ordered for next-day delivery. For bespoke designs or multi-tier wedding cakes, we recommend 48 hours to 2 weeks notice so our pastry artists can source seasonal blooms and confirm details.',
   },
   {
-    q: 'Can I track my order?',
-    a: 'Yes. Go to My Orders to see status updates from order placed to delivery. In this demo, order status is sample/local data.',
+    q: 'Do you offer eggless, sugar-free, or gluten-free cakes?',
+    a: 'Yes. All signature cakes offer eggless preparation, and you can combine Eggless, Sugar-Free, Gluten-Free, or Vegan preferences inside our Custom Cake Studio.',
   },
   {
-    q: 'What is the cancellation and refund policy?',
-    a: 'Orders can be cancelled within 2 hours of placing them for a full refund (policy example). For custom cakes already in preparation, a partial refund may apply. Contact support and we’ll help right away.',
+    q: 'How are cakes delivered safely in Chennai?',
+    a: 'Every cake travels in a chilled vehicle inside our signature keepsake box so buttercream florals and ganache drips arrive crisp and intact.',
   },
   {
-    q: 'Do you offer eggless or sugar-free cakes?',
-    a: 'Absolutely. Many of our cakes have eggless, sugar-free, and gluten-free options. You can select dietary preferences in the Custom Cake builder or filter products by dietary preference.',
+    q: 'What is your cancellation or reschedule policy?',
+    a: 'Signature orders can be modified or cancelled within 2 hours of confirmation. For custom tiered pieces already in preparation, contact our WhatsApp studio and we will help reschedule whenever possible.',
   },
   {
-    q: 'How do I change my delivery address?',
-    a: 'If your order hasn’t gone out for delivery yet, contact us via WhatsApp with your order number and the new address. In production this will be editable from the order page when eligible.',
+    q: 'Can I share a Pinterest moodboard or color swatch?',
+    a: 'Absolutely—upload your inspiration image directly in Step 5 of the Custom Cake Studio, or message our team on WhatsApp with your order number.',
   },
 ]
 
 const topics = [
-  { label: 'Orders & tracking', to: '/orders' },
-  { label: 'Custom cake builder', to: '/custom-cake' },
-  { label: 'Browse products', to: '/products' },
-  { label: 'Cart & checkout (demo)', to: '/cart' },
-  { label: 'Feedback', to: '/feedback' },
-  { label: 'Account (demo)', to: '/account' },
+  { label: 'Track an order', to: '/orders' },
+  { label: 'Custom cake studio', to: '/custom-cake' },
+  { label: 'Signature cake menu', to: '/products' },
+  { label: 'Your bag', to: '/cart' },
+  { label: 'Leave feedback', to: '/feedback' },
 ]
 
 export default function HelpPage() {
@@ -55,12 +54,21 @@ export default function HelpPage() {
 
   return (
     <ShopLayout>
-      <div className="bg-cream border-b border-line">
-        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-10 text-center">
-          <h1 className="font-serif text-[42px] leading-[1.1] text-ink sm:text-[48px]">How can we help you?</h1>
-          <p className="mt-4 text-[16px] text-muted">Find answers, track orders, or reach our support team.</p>
-          {orderId && <p className="mt-3 text-[14px] text-ink">Support context: <span className="font-medium">{orderId}</span></p>}
-          <div className="mx-auto mt-8 max-w-[640px]">
+      <section className="border-b border-line bg-linen/60">
+        <div className="container-site py-12 text-center sm:py-14">
+          <p className="section-kicker">Concierge &amp; FAQs</p>
+          <h1 className="mt-2 font-serif text-[38px] leading-[1.08] tracking-[-0.02em] text-ink sm:text-[48px]">
+            How can we help?
+          </h1>
+          <p className="mt-3 text-[15px] text-cocoa">
+            Find answers on custom timelines, dietary options, or connect directly with our Anna Nagar studio.
+          </p>
+          {orderId && (
+            <p className="mt-3 inline-flex rounded-full bg-white px-4 py-1 text-[13px] font-medium text-ink shadow-soft">
+              Order context: {orderId}
+            </p>
+          )}
+          <div className="mx-auto mt-7 max-w-[580px]">
             <div className="relative">
               <label htmlFor="help-search" className="sr-only">Search help topics</label>
               <input
@@ -68,51 +76,62 @@ export default function HelpPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search help topics (e.g. delivery, refund, custom cake)..."
-                className="h-[52px] w-full rounded-[8px] border border-line2 bg-white pl-5 pr-14 text-[15px] text-ink placeholder:text-[#A6A6A1] outline-none focus:border-rose shadow-soft"
+                placeholder="Search questions (e.g. eggless, delivery, wedding, refund)..."
+                className="h-[52px] w-full rounded-full border border-line2 bg-white pl-6 pr-12 text-[14px] text-ink placeholder:text-soft outline-none shadow-soft focus:border-rose"
               />
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+              <span className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-cocoa">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" strokeLinecap="round" />
                 </svg>
               </span>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-10">
-        <div>
-          <h2 className="font-serif text-[28px] text-ink">Customer support</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {supportCards.map((c) => {
-              const className = "rounded-[10px] border border-line bg-white p-6 hover:shadow-soft hover:border-rose/30 transition-all group"
-              const content = (
-                <>
-                  <h3 className="text-[20px] font-semibold text-ink">{c.title}</h3>
-                  <p className="mt-3 text-[14px] leading-[1.7] text-muted min-h-[44px]">{c.text}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-[14px] font-medium text-rose group-hover:gap-3 transition-all">
-                    {c.action} <span aria-hidden="true">→</span>
-                  </span>
-                </>
-              )
-              return c.internal ? (
-                <Link key={c.title} to={c.href} className={className}>{content}</Link>
-              ) : (
-                <a key={c.title} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noreferrer' : undefined} className={className}>
-                  {content}
-                </a>
-              )
-            })}
-          </div>
+      <div className="container-site py-10 sm:py-14">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {supportCards.map((c) => {
+            const className =
+              'group flex flex-col justify-between rounded-[20px] border border-line bg-white p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card'
+            const content = (
+              <>
+                <div>
+                  <h2 className="font-serif text-[22px] text-ink">{c.title}</h2>
+                  <p className="mt-2 text-[13px] leading-[1.7] text-cocoa">{c.text}</p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-2 text-[13px] font-semibold text-rose transition-all group-hover:gap-3">
+                  {c.action} <span aria-hidden="true">→</span>
+                </span>
+              </>
+            )
+            return c.internal ? (
+              <Link key={c.title} to={c.href} className={className}>
+                {content}
+              </Link>
+            ) : (
+              <a
+                key={c.title}
+                href={c.href}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+                rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
+                className={className}
+              >
+                {content}
+              </a>
+            )
+          })}
         </div>
 
-        <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px] items-start">
-          <div className="rounded-[10px] border border-line bg-white p-6 sm:p-8">
-            <h2 className="font-serif text-[28px] text-ink">Frequently asked questions</h2>
-            <div className="mt-6 divide-y divide-line">
+        <div className="mt-10 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="rounded-[22px] border border-line bg-white p-6 shadow-soft sm:p-8">
+            <h2 className="font-serif text-[28px] text-ink">Frequently Asked Questions</h2>
+            <div className="mt-5 divide-y divide-line">
               {filteredFaqs.length === 0 ? (
-                <p className="py-8 text-[15px] text-muted">No results for &quot;{search}&quot;. Try a different keyword or contact us directly.</p>
+                <p className="py-8 text-[14px] text-cocoa">
+                  No answers matched “{search}”. Message our WhatsApp studio and we will reply right away.
+                </p>
               ) : (
                 filteredFaqs.map((faq) => {
                   const realIndex = faqs.indexOf(faq)
@@ -120,14 +139,17 @@ export default function HelpPage() {
                   return (
                     <div key={faq.q} className="py-1">
                       <button
+                        type="button"
                         onClick={() => setOpenIndex(open ? -1 : realIndex)}
                         className="flex w-full items-center justify-between gap-4 py-4 text-left"
                         aria-expanded={open}
                       >
-                        <span className="text-[16px] font-medium text-ink">{faq.q}</span>
-                        <span className={`shrink-0 text-[22px] leading-none text-muted transition-transform ${open ? 'rotate-45' : ''}`}>+</span>
+                        <span className="text-[15px] font-semibold text-ink">{faq.q}</span>
+                        <span className={`shrink-0 text-[20px] leading-none text-cocoa transition-transform ${open ? 'rotate-45 text-rose' : ''}`}>
+                          +
+                        </span>
                       </button>
-                      {open && <p className="pb-5 pr-8 text-[15px] leading-[1.85] text-muted">{faq.a}</p>}
+                      {open && <p className="pb-5 pr-6 text-[14px] leading-[1.8] text-cocoa">{faq.a}</p>}
                     </div>
                   )
                 })
@@ -136,28 +158,32 @@ export default function HelpPage() {
           </div>
 
           <aside className="space-y-6">
-            <div className="rounded-[10px] border border-line bg-white p-6">
-              <h2 className="font-serif text-[24px] text-ink">Browse help topics</h2>
-              <nav className="mt-5 divide-y divide-line" aria-label="Help topics">
+            <div className="rounded-[20px] border border-line bg-white p-6 shadow-soft">
+              <h2 className="font-serif text-[22px] text-ink">Quick Links</h2>
+              <nav className="mt-4 divide-y divide-line" aria-label="Help topics">
                 {topics.map((t) => (
-                  <Link key={t.label} to={t.to} className="flex items-center justify-between gap-4 py-3.5 text-[15px] text-ink/85 hover:text-rose transition-colors">
+                  <Link
+                    key={t.label}
+                    to={t.to}
+                    className="flex items-center justify-between gap-4 py-3 text-[14px] font-medium text-ink transition-colors hover:text-rose"
+                  >
                     <span>{t.label}</span>
-                    <span className="text-muted" aria-hidden="true">›</span>
+                    <span className="text-soft" aria-hidden="true">›</span>
                   </Link>
                 ))}
               </nav>
             </div>
 
-            <div className="rounded-[10px] border border-line bg-blush/40 p-6">
-              <h2 className="font-serif text-[24px] text-ink">Order issue?</h2>
-              <p className="mt-3 text-[15px] leading-[1.8] text-muted">
-                If your cake arrived damaged or incorrect, contact us within 2 hours of delivery with photos. We will make it right.
+            <div className="rounded-[20px] border border-rose/20 bg-blush/70 p-6">
+              <h2 className="font-serif text-[22px] text-ink">Delivered Damaged?</h2>
+              <p className="mt-2.5 text-[14px] leading-[1.75] text-cocoa">
+                Share a photo within 2 hours of delivery and our team will replace or make it right immediately.
               </p>
               <a
                 href={`mailto:hello@sugarloom.com?subject=${encodeURIComponent(`Order Issue${orderId ? ` - ${orderId}` : ''}`)}`}
-                className="mt-5 inline-flex items-center justify-center rounded-[6px] border border-line2 bg-white px-5 py-3 text-[14px] font-medium text-ink hover:bg-cream transition-colors"
+                className="btn-secondary mt-5 !px-5 !py-2.5 !text-[13px]"
               >
-                Report an issue
+                Report an Issue
               </a>
             </div>
           </aside>

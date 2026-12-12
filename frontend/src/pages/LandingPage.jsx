@@ -8,80 +8,111 @@ import floral from '../assets/images/floral-promise.png'
 import midnight from '../assets/images/midnight-chocolate.png'
 import { useStore } from '../context/StoreContext'
 
-const marqueeItems = [
-  'BESPOKE CAKES',
-  'HANDCRAFTED WITH LOVE',
-  'MADE FOR YOUR MOMENTS',
-  'PURE INGREDIENTS',
-  'DESIGNED TO DELIGHT',
-]
-
-const values = [
+const craftPillars = [
   {
-    no: '01',
-    title: 'Premium Ingredients',
-    text: 'We bake with real butter, fresh fruit, fine chocolate, and zero shortcuts. The difference is in every bite.',
+    roman: 'I',
+    eyebrow: 'Pure Ingredients',
+    title: 'Cultured butter, single-origin cocoa & seasonal fruit',
+    text: 'Every sponge is baked to order in small batches using real Madagascar vanilla, Belgian couverture chocolate, and zero premixes.',
     to: '/products',
-    cta: 'Browse cakes',
+    cta: 'Explore signature cakes',
   },
   {
-    no: '02',
-    title: 'Designed Around You',
-    text: 'From sketch to centerpiece, each cake is custom-designed to match your story, theme, and taste.',
+    roman: 'II',
+    eyebrow: 'Tailored To You',
+    title: 'Sketched around your table, palette, and palate',
+    text: 'From intimate dinner silhouettes to multi-tier wedding centerpieces, dial in flavors, fillings, and eggless recipes in our studio.',
     to: '/custom-cake',
-    cta: 'Start designing',
+    cta: 'Open custom studio',
   },
   {
-    no: '03',
-    title: 'Handcrafted Artistry',
-    text: 'Our cake artists sculpt delicate details by hand, turning your vision into an edible work of art.',
+    roman: 'III',
+    eyebrow: 'Atelier Finish',
+    title: 'Hand-piped botanicals and delicate edible gold',
+    text: 'Our pastry artists sculpt each petal, ganache drip, and hand-lettered inscription on the morning of your celebration.',
     to: '/#creations',
-    cta: 'See creations',
+    cta: 'View past commissions',
   },
 ]
 
 const creations = [
-  { name: 'Berry Bliss Birthday', tag: 'Birthday', image: berry },
-  { name: 'The Floral Promise', tag: 'Wedding', image: floral },
-  { name: 'Midnight Chocolate', tag: 'Celebration', image: midnight },
+  {
+    name: 'Berry Bliss Birthday',
+    tag: 'Birthday',
+    notes: 'Vanilla bean sponge · Mascarpone cream · Compote berries',
+    priceFrom: 'From ₹1,199',
+    image: berry,
+    to: '/products?q=Birthday',
+  },
+  {
+    name: 'The Floral Promise',
+    tag: 'Wedding',
+    notes: 'Two-tier ivory buttercream · Organic garden blooms',
+    priceFrom: 'From ₹2,999',
+    image: floral,
+    to: '/products?q=Wedding',
+  },
+  {
+    name: 'Midnight Chocolate',
+    tag: 'Celebration',
+    notes: '70% Belgian truffle ganache · Hazelnut praline crunch',
+    priceFrom: 'From ₹1,499',
+    image: midnight,
+    to: '/products?q=Chocolate',
+  },
 ]
 
 const steps = [
-  { no: '01', title: 'Share your vision', text: 'Tell us the occasion, flavors, and style you love.' },
-  { no: '02', title: 'We design it', text: 'We sketch a custom concept tailored to your moment.' },
-  { no: '03', title: 'Baked fresh', text: 'Handcrafted from scratch with premium ingredients.' },
-  { no: '04', title: 'Delivered with care', text: 'Arrives beautiful, on time, ready to wow.' },
+  {
+    no: '01',
+    title: 'Compose your cake',
+    text: 'Pick your silhouette, serving weight, sponge, and frosting palette in our live studio.',
+  },
+  {
+    no: '02',
+    title: 'Chef confirmation',
+    text: 'Our studio reviews your inscription, dietary notes, and reference photo within 2 hours.',
+  },
+  {
+    no: '03',
+    title: 'Baked that morning',
+    text: 'Slow-baked from scratch with fresh cream, seasonal compotes, and hand-piped details.',
+  },
+  {
+    no: '04',
+    title: 'Chilled to your door',
+    text: 'Delivered temperature-controlled across Chennai in our signature keepsake box.',
+  },
 ]
 
 const reviews = [
   {
     quote:
-      '"The cake was the highlight of our wedding. Not only was it breathtakingly beautiful, but every guest asked where it was from. Truly unforgettable."',
-    initials: 'AR',
-    name: 'Aanya R.',
-    meta: 'Wedding cake',
+      'The three-tier floral cake was the quiet centerpiece of our reception. Guests kept asking who made it—light sponge, never overly sweet.',
+    name: 'Aanya Raghavan',
+    meta: 'Wedding Tiered Cake · Adyar',
   },
   {
     quote:
-      '"I shared a rough idea and they turned it into something beyond my imagination. You can taste the quality in every layer. We will be back for every celebration!"',
-    initials: 'DM',
-    name: 'Daniel M.',
-    meta: 'Birthday cake',
+      'I shared a colour swatch and rough sketch, and Sugarloom turned it into an heirloom birthday cake. Every layer tasted genuinely homemade.',
+    name: 'Daniel Menon',
+    meta: 'Custom Birthday Cake · Anna Nagar',
   },
   {
     quote:
-      '"From ordering to delivery, everything was seamless. The design was perfect and it tasted even better than it looked. 10/10 recommend Sugarloom."',
-    initials: 'PS',
-    name: 'Priya S.',
-    meta: 'Anniversary cake',
+      'Ordered an eggless anniversary cake with 24 hours notice. Arrived chilled, pristine, and boxed like a luxury gift.',
+    name: 'Priya Sundaram',
+    meta: 'Anniversary Edition · Besant Nagar',
   },
 ]
 
-const occasions = ['Weddings', 'Birthdays', 'Anniversaries', 'Baby Showers', 'Corporate', 'Custom Themes']
-
-function Stars() {
-  return <span className="text-gold tracking-[2px] text-[16px]" aria-label="5 out of 5 stars">★★★★★</span>
-}
+const occasionPills = [
+  { label: 'Weddings', query: 'Wedding' },
+  { label: 'Birthdays', query: 'Birthday' },
+  { label: 'Anniversaries', query: 'Anniversary' },
+  { label: 'Kids Parties', query: 'Kids' },
+  { label: 'Eggless Menu', query: 'Eggless' },
+]
 
 export default function LandingPage() {
   const [email, setEmail] = useState('')
@@ -98,124 +129,141 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="min-h-screen bg-ivory text-ink">
       <LandingNav />
 
-      {/* Hero */}
-      <section className="bg-cream overflow-hidden">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-20 lg:gap-0">
-          <div className="py-14 lg:py-[100px] lg:pr-10">
-            <p className="section-kicker mb-6 flex items-center gap-3">
-              <span className="inline-block h-px w-8 bg-rose" />
-              HANDCRAFTED CUSTOM CAKES
-            </p>
-            <h1 className="font-serif text-[48px] leading-[1.06] tracking-[-0.02em] text-ink sm:text-[60px] lg:text-[72px]">
-              Cakes made
-              <br />
-              for <span className="italic text-rose">your</span> moments.
-            </h1>
-            <p className="mt-7 max-w-[520px] text-[17px] leading-[1.8] text-muted sm:text-[18px]">
-              From birthdays to weddings, we craft beautiful, delicious custom cakes that make every
-              celebration unforgettable.
-            </p>
+      {/* Editorial Hero */}
+      <section className="relative overflow-hidden bg-ivory">
+        <div className="container-site py-8 sm:py-12 lg:py-16">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+            <div className="animate-fade-up">
+              <p className="section-kicker flex items-center gap-3">
+                <span className="inline-block h-px w-7 bg-rose" aria-hidden="true" />
+                Chennai Artisanal Patisserie
+              </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link to="/products" className="btn-primary">
-                Order Now
-              </Link>
-              <Link to="/custom-cake" className="btn-secondary">
-                Create Custom Cake
-              </Link>
-            </div>
+              <h1 className="mt-4 font-serif text-[42px] font-normal leading-[1.04] tracking-[-0.025em] text-ink sm:text-[56px] lg:text-[68px]">
+                Cakes crafted for{' '}
+                <span className="italic text-rose">your</span> table.
+              </h1>
 
-            <div className="mt-10 flex flex-wrap gap-8 sm:gap-10 border-t border-line2 pt-8">
-              <div>
-                <p className="font-serif text-[28px] leading-none text-ink">500+</p>
-                <p className="mt-2 text-[13px] text-muted">Custom cakes made</p>
+              <p className="mt-4 max-w-[500px] text-[15px] leading-[1.75] text-cocoa sm:mt-6 sm:text-[17px]">
+                Small-batch celebration cakes baked from scratch with cultured butter, seasonal fruit, and delicate hand-piped florals.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
+                <Link to="/products" className="btn-primary">
+                  Shop Signature Cakes
+                </Link>
+                <Link to="/custom-cake" className="btn-secondary">
+                  Design Custom Cake
+                </Link>
               </div>
-              <div className="hidden sm:block w-px bg-line2 self-stretch" aria-hidden="true" />
-              <div>
-                <p className="font-serif text-[28px] leading-none text-ink">4.9/5</p>
-                <p className="mt-2 text-[13px] text-muted">Customer rating</p>
-              </div>
-              <div className="hidden sm:block w-px bg-line2 self-stretch" aria-hidden="true" />
-              <div>
-                <p className="font-serif text-[28px] leading-none text-ink">24h</p>
-                <p className="mt-2 text-[13px] text-muted">Fresh delivery</p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-5 text-[13px] text-cocoa sm:mt-10 sm:pt-6">
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                  <span className="text-gold" aria-hidden="true">★</span>
+                  <span className="tabular-nums">4.9</span> across 240+ celebrations
+                </span>
+                <span className="text-line2" aria-hidden="true">·</span>
+                <span>100% Eggless options</span>
+                <span className="text-line2" aria-hidden="true">·</span>
+                <span>Chilled city delivery</span>
               </div>
             </div>
 
-            <div className="mt-8 flex items-center gap-4">
-              <div className="flex -space-x-2">
-                {['#E8CFC8', '#D9C2B8', '#EBDDD6'].map((c, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-cream text-[10px] font-semibold text-ink/60"
-                    style={{ backgroundColor: c }}
-                  >
-                    {['A', 'M', 'S'][i]}
+            {/* Arch-framed Editorial Photography */}
+            <div className="relative mx-auto w-full max-w-[460px] lg:max-w-[500px]">
+              <div className="relative overflow-hidden rounded-t-[240px] rounded-b-[22px] border border-line bg-linen shadow-editorial aspect-[4/4.5] sm:aspect-[4/4.7]">
+                <img
+                  src={heroCake}
+                  alt="Three-tier ivory buttercream wedding cake adorned with blush garden roses and gold leaf"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                  loading="eager"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/45 via-ink/10 to-transparent" />
+                <Link
+                  to="/custom-cake"
+                  className="group absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-[14px] border border-white/25 bg-ivory/92 px-4 py-3 backdrop-blur-md transition-all hover:bg-white"
+                >
+                  <div>
+                    <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-rose">
+                      Atelier Signature
+                    </p>
+                    <p className="font-serif text-[16px] text-ink">
+                      The Ivory Rose Three-Tier
+                    </p>
+                  </div>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] text-ivory transition-transform group-hover:translate-x-0.5">
+                    →
                   </span>
-                ))}
+                </Link>
               </div>
-              <p className="text-[13px] text-muted">Loved by 1,000+ happy customers</p>
             </div>
-          </div>
-
-          <div className="relative flex items-end justify-center pb-0 lg:min-h-[760px]">
-            <div className="absolute top-10 left-1/2 h-[320px] w-[320px] -translate-x-1/2 rounded-full bg-sand/70 sm:h-[460px] sm:w-[460px] lg:top-[80px] lg:h-[600px] lg:w-[600px]" />
-            <div className="absolute top-24 right-10 hidden h-24 w-24 rounded-full bg-rose/10 lg:block" />
-            <img
-              src={heroCake}
-              alt="Beautiful custom celebration cake with berries and flowers"
-              className="relative z-10 w-full max-w-[540px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.10)]"
-              loading="eager"
-            />
           </div>
         </div>
       </section>
 
-      {/* Marquee */}
-      <div className="border-y border-line bg-white py-5 overflow-hidden" aria-hidden="true">
-        <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
-          {[...marqueeItems, ...marqueeItems, ...marqueeItems].map((item, i) => (
-            <span key={i} className="flex items-center gap-10">
-              <span className="text-[13px] font-semibold tracking-[0.16em] text-muted">{item}</span>
-              <span className="font-serif text-[18px] text-rose">*</span>
-            </span>
-          ))}
+      {/* Quiet Editorial Collection Ribbon */}
+      <div className="border-y border-line bg-linen/70">
+        <div className="container-site flex flex-wrap items-center justify-between gap-4 py-4">
+          <p className="text-[12px] font-medium tracking-[0.14em] uppercase text-cocoa">
+            Baked to order in Chennai
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {occasionPills.map((item) => (
+              <Link
+                key={item.label}
+                to={`/products?q=${encodeURIComponent(item.query)}`}
+                className="rounded-full border border-line2 bg-ivory px-3.5 py-1.5 text-[12px] font-medium text-ink transition-colors hover:border-rose hover:text-rose"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Our Craft */}
-      <section id="craft" className="bg-[#FBFAF9] py-20 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-end">
-            <div className="max-w-[620px]">
-              <p className="section-kicker">OUR CRAFT</p>
-              <h2 className="section-title mt-4">
-                Quality you can taste.
+      <section id="craft" className="bg-white py-16 sm:py-20 lg:py-24">
+        <div className="container-site">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+            <div>
+              <p className="section-kicker">Our Craft</p>
+              <h2 className="section-title mt-3">
+                Quality you taste.
                 <br />
-                Creativity you can see.
+                Detail you remember.
               </h2>
             </div>
-            <div className="lg:max-w-[420px] lg:justify-self-end">
-              <p className="text-[16px] leading-[1.85] text-muted">
-                Every Sugarloom cake is a balance of premium ingredients, thoughtful design, and artisan
-                technique &mdash; made from scratch for your one-of-a-kind celebration.
-              </p>
-            </div>
+            <p className="text-[15px] leading-[1.8] text-cocoa lg:justify-self-end lg:max-w-[400px]">
+              Every cake starts the morning before your gathering—real dairy cream, slow-simmered fruit compotes, and balanced sweetness.
+            </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {values.map((v) => (
-              <div key={v.no} className="rounded-[10px] border border-line bg-white p-8 transition-shadow hover:shadow-soft">
-                <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-blush text-[14px] font-semibold text-rose">
-                  {v.no}
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {craftPillars.map((v) => (
+              <div
+                key={v.roman}
+                className="flex flex-col justify-between rounded-[18px] border border-line bg-ivory/60 p-7 transition-all duration-300 hover:-translate-y-1 hover:bg-ivory hover:shadow-card"
+              >
+                <div>
+                  <div className="flex items-center justify-between border-b border-line pb-4">
+                    <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-rose">
+                      {v.eyebrow}
+                    </span>
+                    <span className="font-serif italic text-[20px] text-champagne">{v.roman}</span>
+                  </div>
+                  <h3 className="mt-6 font-serif text-[25px] leading-[1.2] text-ink">{v.title}</h3>
+                  <p className="mt-3.5 text-[14px] leading-[1.8] text-cocoa">{v.text}</p>
                 </div>
-                <h3 className="mt-6 font-serif text-[28px] leading-[1.2] text-ink">{v.title}</h3>
-                <p className="mt-4 text-[15px] leading-[1.85] text-muted">{v.text}</p>
-                <Link to={v.to} className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-ink hover:text-rose transition-colors">
-                  {v.cta} <span aria-hidden="true">→</span>
+
+                <Link
+                  to={v.to}
+                  className="mt-8 inline-flex items-center gap-2 text-[14px] font-semibold text-ink transition-colors hover:text-rose"
+                >
+                  <span>{v.cta}</span>
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             ))}
@@ -224,30 +272,111 @@ export default function LandingPage() {
       </section>
 
       {/* Past Creations */}
-      <section id="creations" className="bg-white py-20 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <section id="creations" className="bg-ivory py-16 sm:py-20 lg:py-24">
+        <div className="container-site">
+          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="section-kicker">PAST CREATIONS</p>
-              <h2 className="section-title mt-4">A glimpse of our sweet work.</h2>
+              <p className="section-kicker">Past Creations</p>
+              <h2 className="section-title mt-3">From the pastry bench.</h2>
             </div>
-            <Link to="/products" className="inline-flex items-center gap-2 text-[15px] font-medium text-ink hover:text-rose transition-colors">
-              See all creations <span aria-hidden="true">→</span>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink transition-colors hover:text-rose"
+            >
+              Browse full menu <span aria-hidden="true">→</span>
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-12 grid gap-7 md:grid-cols-3">
             {creations.map((c) => (
-              <article key={c.name} className="group">
-                <div className="relative overflow-hidden rounded-[4px] bg-paper aspect-[41/52]">
-                  <img src={c.image} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-                  <span className="absolute left-4 top-4 rounded-[4px] bg-white/95 px-3 py-2 text-[12px] font-medium text-ink shadow-soft">
+              <Link
+                key={c.name}
+                to={c.to}
+                className="group block rounded-[18px] border border-line bg-white p-3.5 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card"
+              >
+                <div className="relative aspect-[4/4.6] overflow-hidden rounded-[12px] bg-linen">
+                  <img
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-ivory/95 px-3.5 py-1 text-[11px] font-semibold tracking-[0.06em] uppercase text-ink shadow-soft backdrop-blur-sm">
                     {c.tag}
                   </span>
                 </div>
-                <div className="pt-4">
-                  <h3 className="font-serif text-[24px] leading-[1.2] text-ink">{c.name}</h3>
-                  <p className="mt-2 text-[14px] text-muted">Custom designed &bull; Made to order</p>
+                <div className="px-2 pb-2 pt-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-serif text-[23px] leading-[1.2] text-ink transition-colors group-hover:text-rose">
+                      {c.name}
+                    </h3>
+                    <span className="shrink-0 text-[13px] font-semibold text-cocoa tabular-nums">
+                      {c.priceFrom}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[13px] leading-[1.6] text-muted">{c.notes}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Atelier Ordering Flow */}
+      <section className="border-y border-line bg-linen/75 py-16">
+        <div className="container-site">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="section-kicker">How Bespoke Orders Work</p>
+              <h2 className="mt-2 font-serif text-[32px] leading-[1.12] text-ink sm:text-[38px]">
+                From your moodboard to centerpiece.
+              </h2>
+            </div>
+            <Link to="/custom-cake" className="btn-secondary !py-2.5 !px-5 self-start md:self-auto">
+              Start a Custom Design →
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s) => (
+              <div key={s.no} className="rounded-[16px] border border-line bg-white/85 p-6">
+                <span className="font-serif italic text-[24px] text-rose">{s.no}</span>
+                <h3 className="mt-3 text-[16px] font-semibold text-ink">{s.title}</h3>
+                <p className="mt-2 text-[14px] leading-[1.7] text-cocoa">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Client Notes / Reviews */}
+      <section id="reviews" className="bg-white py-16 sm:py-20 lg:py-24">
+        <div className="container-site">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="section-kicker">Client Notes</p>
+              <h2 className="section-title mt-3">Shared around the table.</h2>
+            </div>
+            <div className="flex items-center gap-4 rounded-full border border-line bg-ivory px-5 py-3 self-start lg:self-auto">
+              <span className="font-serif text-[26px] leading-none text-ink tabular-nums">4.9</span>
+              <div className="h-6 w-px bg-line2" aria-hidden="true" />
+              <div>
+                <p className="text-[13px] tracking-[2px] text-gold" aria-label="5 out of 5 stars">★★★★★</p>
+                <p className="text-[12px] text-muted">240+ verified celebrations</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {reviews.map((r) => (
+              <article key={r.name} className="flex flex-col justify-between rounded-[18px] border border-line bg-ivory/50 p-7">
+                <div>
+                  <span className="font-serif text-[36px] leading-none text-rose/40" aria-hidden="true">“</span>
+                  <p className="mt-1 text-[15px] leading-[1.85] text-ink/90">{r.quote}</p>
+                </div>
+                <div className="mt-7 border-t border-line pt-4">
+                  <p className="text-[14px] font-semibold text-ink">{r.name}</p>
+                  <p className="mt-0.5 text-[12px] text-muted">{r.meta}</p>
                 </div>
               </article>
             ))}
@@ -255,126 +384,64 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Process Strip */}
-      <section className="bg-cream border-y border-line py-14">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-[12px] font-semibold tracking-[0.12em] text-muted">FROM IDEA TO CENTERPIECE</p>
-            <p className="text-[14px] text-muted">A simple, delightful process</p>
-          </div>
-          <div className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
-            {steps.map((s, i) => (
-              <div key={s.no} className="flex gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-rose/40 bg-white text-[13px] font-semibold text-rose">
-                  {s.no}
-                </div>
-                <div>
-                  <p className="text-[16px] font-semibold text-ink">{s.title}</p>
-                  <p className="mt-2 text-[14px] leading-[1.7] text-muted max-w-[240px]">{s.text}</p>
-                </div>
-                {i < steps.length - 1 && <div className="hidden xl:block flex-1 self-center border-t border-dashed border-rose/30 ml-2" />}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section id="reviews" className="bg-white py-20 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-20">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-[700px]">
-              <p className="section-kicker">REVIEWS &amp; FEEDBACK</p>
-              <h2 className="section-title mt-4">Loved by people who love to celebrate.</h2>
+      {/* Newsletter + Final Atelier Invitation */}
+      <section className="border-t border-line bg-ivory py-16 sm:py-20">
+        <div className="container-site">
+          <div className="grid gap-8 lg:grid-cols-2">
+            <div className="rounded-[22px] border border-line bg-white p-8 sm:p-10 shadow-soft">
+              <p className="section-kicker">Seasonal Tasting Notes</p>
+              <h2 className="mt-3 font-serif text-[32px] leading-[1.15] text-ink">
+                New menus &amp; festive boxes, first.
+              </h2>
+              <p className="mt-3 text-[15px] leading-[1.75] text-cocoa">
+                Receive limited seasonal drops—Alphonso mango summer tarts, festive hampers, and weekend tasting boxes.
+              </p>
+              <form className="mt-6 flex flex-col gap-3 sm:flex-row" onSubmit={onSubscribe}>
+                <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="input-field sm:flex-1"
+                  required
+                />
+                <button type="submit" className="btn-primary whitespace-nowrap">
+                  Join List
+                </button>
+              </form>
+              <p className="mt-3 text-[12px] text-muted">
+                {subscribed
+                  ? 'You are on the list — watch your inbox for our next seasonal drop.'
+                  : 'Curated seasonal notes only. Unsubscribe anytime.'}
+              </p>
             </div>
-            <div className="lg:text-right">
-              <p className="font-serif text-[40px] leading-none text-ink">4.9 / 5.0</p>
-              <div className="mt-2"><Stars /></div>
-              <p className="mt-2 text-[14px] text-muted">Based on 200+ happy customers</p>
-            </div>
-          </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {reviews.map((r) => (
-              <div key={r.name} className="rounded-[10px] border border-line bg-[#FCFBFA] p-8">
-                <Stars />
-                <p className="mt-5 text-[16px] leading-[1.85] text-ink/85">{r.quote}</p>
-                <div className="mt-8 flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-[13px] font-semibold text-ink/70">
-                    {r.initials}
-                  </div>
-                  <div>
-                    <p className="text-[14px] font-semibold text-ink">{r.name}</p>
-                    <p className="text-[13px] text-muted">{r.meta}</p>
-                  </div>
-                </div>
+            <div className="flex flex-col justify-between rounded-[22px] border border-rose/20 bg-blush/85 p-8 sm:p-10">
+              <div>
+                <p className="section-kicker">Bespoke Studio</p>
+                <h2 className="mt-3 font-serif text-[34px] leading-[1.12] text-ink sm:text-[40px]">
+                  Planning a milestone celebration?
+                </h2>
+                <p className="mt-4 max-w-[460px] text-[15px] leading-[1.75] text-cocoa">
+                  Build your cake live in our custom studio or message our pastry team directly for multi-tier wedding consultations.
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Occasions + Newsletter */}
-      <section className="bg-[#FBFAF9] border-y border-line py-20 lg:py-24">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-20 lg:gap-16 items-start">
-          <div>
-            <p className="section-kicker">MADE FOR EVERY MOMENT</p>
-            <h2 className="section-title mt-5 max-w-[560px]">Whatever you celebrate, we make it sweeter.</h2>
-            <p className="mt-6 max-w-[520px] text-[16px] leading-[1.85] text-muted">
-              Birthdays, weddings, anniversaries, baby showers, corporate events &mdash; or just because.
-              Your cake, your way.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {occasions.map((o) => (
-                <Link key={o} to={`/products?q=${encodeURIComponent(o)}`} className="rounded-full border border-line2 bg-white px-5 py-2.5 text-[14px] text-ink hover:border-rose hover:text-rose transition-colors">
-                  {o}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link to="/custom-cake" className="btn-rose">
+                  Start Custom Order
                 </Link>
-              ))}
+                <a
+                  href="https://wa.me/919876543210"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  Message on WhatsApp
+                </a>
+              </div>
             </div>
-          </div>
-
-          <div className="rounded-[10px] border border-line bg-white p-8 sm:p-10">
-            <p className="section-kicker">GET SWEET INSPIRATION</p>
-            <h3 className="mt-4 font-serif text-[34px] leading-[1.2] text-ink">A little sweetness in your inbox.</h3>
-            <p className="mt-4 text-[16px] leading-[1.8] text-muted">
-              Get new designs, seasonal flavors, and special offers. No spam, just cake.
-            </p>
-            <form className="mt-7 flex flex-col gap-3 sm:flex-row" onSubmit={onSubscribe}>
-              <label className="sr-only" htmlFor="newsletter-email">Email address</label>
-              <input
-                id="newsletter-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address"
-                className="input-field sm:flex-1"
-                required
-              />
-              <button type="submit" className="btn-primary whitespace-nowrap">Subscribe</button>
-            </form>
-            <p className="mt-4 text-[13px] text-soft">
-              {subscribed ? 'Thanks for subscribing! (Saved locally in this demo.)' : 'Join 1,000+ cake lovers. Unsubscribe anytime.'}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Banner */}
-      <section className="bg-ink text-white py-20 lg:py-24">
-        <div className="mx-auto max-w-[900px] px-5 text-center">
-          <p className="text-[12px] font-semibold tracking-[0.16em] text-rose/90 uppercase">Ready to celebrate?</p>
-          <h2 className="mt-5 font-serif text-[42px] leading-[1.15] tracking-[-0.01em] sm:text-[56px]">
-            Let us bake your <span className="italic text-peach">dream cake.</span>
-          </h2>
-          <p className="mx-auto mt-6 max-w-[700px] text-[17px] leading-[1.8] text-white/75">
-            Share your idea and we will bring it to life &mdash; beautifully crafted, freshly baked, and made
-            just for you.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/custom-cake" className="btn-primary !bg-rose !text-white min-w-[200px]">Start Your Order</Link>
-            <a href="https://wa.me/919876543210" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-[6px] border border-white/35 px-8 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white/10 min-w-[180px]">
-              WhatsApp Us
-            </a>
           </div>
         </div>
       </section>

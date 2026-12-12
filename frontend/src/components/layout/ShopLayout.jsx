@@ -1,12 +1,12 @@
-import ShopNav from './ShopNav'
-import ShopTabs from './ShopTabs'
+import LandingNav from './LandingNav'
+import Footer from './Footer'
 
 export default function ShopLayout({ children }) {
   return (
-    <div className="min-h-screen bg-white text-ink">
-      <ShopNav />
-      <ShopTabs />
-      {children}
+    <div className="flex min-h-screen flex-col bg-ivory text-ink">
+      <LandingNav />
+      <main className="flex-1">{children}</main>
+      <Footer />
     </div>
   )
 }
