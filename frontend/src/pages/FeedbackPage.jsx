@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ShopLayout from '../components/layout/ShopLayout'
+import { useStore } from '../context/StoreContext'
 
 const categories = ['Cake quality', 'Delivery', 'Design & customization', 'Packaging', 'Website experience', 'Other']
 const recent = [
@@ -15,7 +17,7 @@ function StarPicker({ value, onChange }) {
     <div>
       <p className="text-[14px] font-medium text-ink mb-3">Overall rating <span className="text-rose">*</span></p>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" role="radiogroup" aria-label="Overall rating">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
@@ -25,6 +27,7 @@ function StarPicker({ value, onChange }) {
               onClick={() => onChange(n)}
               className="p-1 text-[28px] leading-none transition-transform hover:scale-110"
               aria-label={`${n} star${n > 1 ? 's' : ''}`}
+              aria-pressed={value === n}
             >
               <span className={n <= active ? 'text-gold' : 'text-[#D9D9D4]'}>★</span>
             </button>
@@ -37,13 +40,22 @@ function StarPicker({ value, onChange }) {
 }
 
 export default function FeedbackPage() {
+  const { state, submitFeedback } = useStore()
+  const [searchParams] = useSearchParams()
+  const prefillOrder = searchParams.get('order')
   const [rating, setRating] = useState(4)
-  const [order, setOrder] = useState('Order #SL-2026-1048 - Midnight Chocolate Truffle Cake')
+  const [order, setOrder] = useState('')
   const [selectedCats, setSelectedCats] = useState(['Cake quality'])
   const [message, setMessage] = useState('')
   const [recommend, setRecommend] = useState('yes')
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const first = state.orders[0]
+    const initial = prefillOrder || (first ? `Order #${first.id} - ${first.items[0]?.name || 'Order'}` : 'Other / Not about an order')
+    setOrder(initial)
+  }, [prefillOrder, state.orders])
 
   const toggleCat = (c) => setSelectedCats((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))
 
@@ -52,6 +64,7 @@ export default function FeedbackPage() {
     if (!rating) return setError('Please select a rating.')
     if (!message.trim()) return setError('Please share a few words about your experience.')
     setError('')
+    submitFeedback({ rating, order, categories: selectedCats, message: message.trim(), recommend })
     setSubmitted(true)
   }
 
@@ -74,7 +87,7 @@ export default function FeedbackPage() {
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-successBg text-success text-[24px]">✓</div>
                 <h2 className="mt-5 font-serif text-[32px] text-ink">Thank you for your feedback!</h2>
                 <p className="mt-3 text-[15px] leading-[1.8] text-muted max-w-[480px] mx-auto">
-                  We really appreciate you taking the time to share your experience with Sugarloom. It helps us make every celebration sweeter.
+                  Your response was saved locally in this demo. When the backend is connected, this will be sent to the Sugarloom team.
                 </p>
                 <button
                   onClick={() => { setSubmitted(false); setMessage(''); setRating(4); setSelectedCats(['Cake quality']); setRecommend('yes'); }}
@@ -100,8 +113,11 @@ export default function FeedbackPage() {
                         onChange={(e) => setOrder(e.target.value)}
                         className="input-field appearance-none pr-10"
                       >
-                        <option>Order #SL-2026-1048 - Midnight Chocolate Truffle Cake</option>
-                        <option>Order #SL-2026-0982 - Classic Vanilla Wedding Cake</option>
+                        {state.orders.map((o) => (
+                          <option key={o.id} value={`Order #${o.id} - ${o.items[0]?.name || 'Order'}`}>
+                            Order #{o.id} - {o.items[0]?.name || 'Order'}
+                          </option>
+                        ))}
                         <option>Other / Not about an order</option>
                       </select>
                       <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted">▾</span>
@@ -141,6 +157,7 @@ export default function FeedbackPage() {
                       placeholder="Tell us what you loved and what we can improve..."
                       className="input-field resize-y min-h-[140px]"
                     />
+                    <p className="mt-2 text-[12px] text-soft">{message.trim().length} characters</p>
                   </div>
 
                   <div>
@@ -166,12 +183,12 @@ export default function FeedbackPage() {
                     </div>
                   </div>
 
-                  {error && <p className="text-[14px] text-[#C94B4B]">{error}</p>}
+                  {error && <p className="text-[14px] text-[#C94B4B]" role="alert">{error}</p>}
 
                   <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <button type="submit" className="btn-primary">Submit feedback</button>
                     <p className="text-[13px] text-soft max-w-[360px]">
-                      By submitting, you agree to be contacted about your feedback.
+                      Demo only: feedback is saved locally in your browser (no backend yet).
                     </p>
                   </div>
                 </div>
@@ -194,8 +211,8 @@ export default function FeedbackPage() {
             <div className="rounded-[10px] border border-line bg-white p-7">
               <h2 className="font-serif text-[22px] text-ink">Recent customer feedback</h2>
               <div className="mt-5 space-y-5">
-                {recent.map((r) => (
-                  <div key={r.name} className={recent.indexOf(r) === 0 ? 'pb-5 border-b border-line' : ''}>
+                {recent.map((r, i) => (
+                  <div key={r.name} className={i === 0 ? 'pb-5 border-b border-line' : ''}>
                     <p className="text-[14px] text-ink">
                       <span className="text-gold mr-2">{'★'.repeat(r.stars)}</span>
                       <span className="font-medium">{r.name}</span>

@@ -1,0 +1,25 @@
+{
+  "order": {
+    "id": "SL-2026-1048",
+    "placedAt": "2026-04-12",
+    "status": "out_for_delivery",
+    "customer": { "name": "Muthu Kumaran", "phone": "+91 98765 43210" },
+    "shipping": {
+      "line1": "12, Anna Nagar East",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "pincode": "600102",
+      "country": "India"
+    },
+    "items": [
+      {
+        "name": "Midnight Chocolate Truffle Cake",
+        "variant": "1 kg | Eggless | Message: \"Happy Birthday!\"",
+        "qty": 1,
+        "price": 1499
+      }
+    ],
+    "totals": { "subtotal": 1499, "delivery": 0, "discount": 400, "gst": 75, "grandTotal": 1174 },
+    "payment": "UPI"
+  }
+}

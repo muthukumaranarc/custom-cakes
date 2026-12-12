@@ -6,6 +6,7 @@ import heroCake from '../assets/images/hero-cake.png'
 import berry from '../assets/images/berry-bliss.png'
 import floral from '../assets/images/floral-promise.png'
 import midnight from '../assets/images/midnight-chocolate.png'
+import { useStore } from '../context/StoreContext'
 
 const marqueeItems = [
   'BESPOKE CAKES',
@@ -20,16 +21,22 @@ const values = [
     no: '01',
     title: 'Premium Ingredients',
     text: 'We bake with real butter, fresh fruit, fine chocolate, and zero shortcuts. The difference is in every bite.',
+    to: '/products',
+    cta: 'Browse cakes',
   },
   {
     no: '02',
     title: 'Designed Around You',
     text: 'From sketch to centerpiece, each cake is custom-designed to match your story, theme, and taste.',
+    to: '/custom-cake',
+    cta: 'Start designing',
   },
   {
     no: '03',
     title: 'Handcrafted Artistry',
     text: 'Our cake artists sculpt delicate details by hand, turning your vision into an edible work of art.',
+    to: '/#creations',
+    cta: 'See creations',
   },
 ]
 
@@ -79,13 +86,15 @@ function Stars() {
 export default function LandingPage() {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const { subscribeNewsletter } = useStore()
 
   const onSubscribe = (e) => {
     e.preventDefault()
-    if (email.trim()) {
-      setSubscribed(true)
-      setEmail('')
-    }
+    const value = email.trim()
+    if (!value) return
+    subscribeNewsletter(value)
+    setSubscribed(true)
+    setEmail('')
   }
 
   return (
@@ -159,6 +168,7 @@ export default function LandingPage() {
               src={heroCake}
               alt="Beautiful custom celebration cake with berries and flowers"
               className="relative z-10 w-full max-w-[540px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.10)]"
+              loading="eager"
             />
           </div>
         </div>
@@ -198,20 +208,14 @@ export default function LandingPage() {
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {values.map((v) => (
-              <div
-                key={v.no}
-                className="rounded-[10px] border border-line bg-white p-8 transition-shadow hover:shadow-soft"
-              >
+              <div key={v.no} className="rounded-[10px] border border-line bg-white p-8 transition-shadow hover:shadow-soft">
                 <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-blush text-[14px] font-semibold text-rose">
                   {v.no}
                 </div>
                 <h3 className="mt-6 font-serif text-[28px] leading-[1.2] text-ink">{v.title}</h3>
                 <p className="mt-4 text-[15px] leading-[1.85] text-muted">{v.text}</p>
-                <Link
-                  to="/help"
-                  className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-ink hover:text-rose transition-colors"
-                >
-                  Learn more <span aria-hidden="true">→</span>
+                <Link to={v.to} className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-ink hover:text-rose transition-colors">
+                  {v.cta} <span aria-hidden="true">→</span>
                 </Link>
               </div>
             ))}
@@ -227,10 +231,7 @@ export default function LandingPage() {
               <p className="section-kicker">PAST CREATIONS</p>
               <h2 className="section-title mt-4">A glimpse of our sweet work.</h2>
             </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 text-[15px] font-medium text-ink hover:text-rose transition-colors"
-            >
+            <Link to="/products" className="inline-flex items-center gap-2 text-[15px] font-medium text-ink hover:text-rose transition-colors">
               See all creations <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -239,11 +240,7 @@ export default function LandingPage() {
             {creations.map((c) => (
               <article key={c.name} className="group">
                 <div className="relative overflow-hidden rounded-[4px] bg-paper aspect-[41/52]">
-                  <img
-                    src={c.image}
-                    alt={c.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
+                  <img src={c.image} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                   <span className="absolute left-4 top-4 rounded-[4px] bg-white/95 px-3 py-2 text-[12px] font-medium text-ink shadow-soft">
                     {c.tag}
                   </span>
@@ -272,14 +269,10 @@ export default function LandingPage() {
                   {s.no}
                 </div>
                 <div>
-                  <p className="text-[16px] font-semibold text-ink">
-                    {s.title}
-                  </p>
+                  <p className="text-[16px] font-semibold text-ink">{s.title}</p>
                   <p className="mt-2 text-[14px] leading-[1.7] text-muted max-w-[240px]">{s.text}</p>
                 </div>
-                {i < steps.length - 1 && (
-                  <div className="hidden xl:block flex-1 self-center border-t border-dashed border-rose/30 ml-2" />
-                )}
+                {i < steps.length - 1 && <div className="hidden xl:block flex-1 self-center border-t border-dashed border-rose/30 ml-2" />}
               </div>
             ))}
           </div>
@@ -333,11 +326,7 @@ export default function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {occasions.map((o) => (
-                <Link
-                  key={o}
-                  to="/products"
-                  className="rounded-full border border-line2 bg-white px-5 py-2.5 text-[14px] text-ink hover:border-rose hover:text-rose transition-colors"
-                >
+                <Link key={o} to={`/products?q=${encodeURIComponent(o)}`} className="rounded-full border border-line2 bg-white px-5 py-2.5 text-[14px] text-ink hover:border-rose hover:text-rose transition-colors">
                   {o}
                 </Link>
               ))}
@@ -346,9 +335,7 @@ export default function LandingPage() {
 
           <div className="rounded-[10px] border border-line bg-white p-8 sm:p-10">
             <p className="section-kicker">GET SWEET INSPIRATION</p>
-            <h3 className="mt-4 font-serif text-[34px] leading-[1.2] text-ink">
-              A little sweetness in your inbox.
-            </h3>
+            <h3 className="mt-4 font-serif text-[34px] leading-[1.2] text-ink">A little sweetness in your inbox.</h3>
             <p className="mt-4 text-[16px] leading-[1.8] text-muted">
               Get new designs, seasonal flavors, and special offers. No spam, just cake.
             </p>
@@ -363,12 +350,10 @@ export default function LandingPage() {
                 className="input-field sm:flex-1"
                 required
               />
-              <button type="submit" className="btn-primary whitespace-nowrap">
-                Subscribe
-              </button>
+              <button type="submit" className="btn-primary whitespace-nowrap">Subscribe</button>
             </form>
             <p className="mt-4 text-[13px] text-soft">
-              {subscribed ? 'Thanks for subscribing! We’ll be in touch soon.' : 'Join 1,000+ cake lovers. Unsubscribe anytime.'}
+              {subscribed ? 'Thanks for subscribing! (Saved locally in this demo.)' : 'Join 1,000+ cake lovers. Unsubscribe anytime.'}
             </p>
           </div>
         </div>
@@ -386,15 +371,8 @@ export default function LandingPage() {
             just for you.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Link to="/custom-cake" className="btn-primary !bg-rose !text-white min-w-[200px]">
-              Start Your Order
-            </Link>
-            <a
-              href="https://wa.me/919876543210"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center rounded-[6px] border border-white/35 px-8 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white/10 min-w-[180px]"
-            >
+            <Link to="/custom-cake" className="btn-primary !bg-rose !text-white min-w-[200px]">Start Your Order</Link>
+            <a href="https://wa.me/919876543210" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-[6px] border border-white/35 px-8 py-4 text-[15px] font-semibold text-white transition-colors hover:bg-white/10 min-w-[180px]">
               WhatsApp Us
             </a>
           </div>

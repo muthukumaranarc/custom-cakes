@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import ShopLayout from '../components/layout/ShopLayout'
 import heroCake from '../assets/images/hero-cake.png'
+import { useStore } from '../context/StoreContext'
+import { formatINR } from '../utils/format'
 
 const shapes = ['Round', 'Square', 'Heart', 'Rectangle']
 const sizes = [
@@ -54,6 +57,8 @@ function SectionCard({ step, title, subtitle, children }) {
 }
 
 export default function CustomCakePage() {
+  const { addCustomCakeToCart, notify } = useStore()
+  const navigate = useNavigate()
   const [shape, setShape] = useState('Round')
   const [size, setSize] = useState(sizes[2])
   const [flavor, setFlavor] = useState('Vanilla bean')
@@ -64,29 +69,68 @@ export default function CustomCakePage() {
   const [selectedToppings, setSelectedToppings] = useState(['Fresh fruits', 'Edible flowers', 'Gold leaf'])
   const [message, setMessage] = useState('Happy Birthday, Ananya!')
   const [photoName, setPhotoName] = useState('')
-  const [added, setAdded] = useState(false)
+  const [deliveryDate, setDeliveryDate] = useState('')
+  const [qty, setQty] = useState(1)
+  const [occasion, setOccasion] = useState('')
+  const [recipient, setRecipient] = useState('')
+  const [contact, setContact] = useState('')
+  const [deliveryMode, setDeliveryMode] = useState('Delivery')
+  const [timeSlot, setTimeSlot] = useState('')
+  const [errors, setErrors] = useState({})
 
   const toggleMulti = (list, setList, value) => {
     setList((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]))
   }
 
-  const total = useMemo(() => {
-    let t = size.price
-    if (selectedToppings.length > 2) t += (selectedToppings.length - 2) * 80
-    if (frosting === 'Fondant') t += 250
-    if (diet.includes('Gluten-free')) t += 150
-    if (diet.includes('Vegan')) t += 150
-    return t
-  }, [size, selectedToppings, frosting, diet])
+  const pricing = useMemo(() => {
+    const base = size.price
+    const extraToppings = Math.max(0, selectedToppings.length - 2) * 80
+    const fondant = frosting === 'Fondant' ? 250 : 0
+    const dietaryExtra = (diet.includes('Gluten-free') ? 150 : 0) + (diet.includes('Vegan') ? 150 : 0)
+    const unit = base + extraToppings + fondant + dietaryExtra
+    return { base, extraToppings, fondant, dietaryExtra, unit, total: unit * qty }
+  }, [size, selectedToppings, frosting, diet, qty])
 
   const handlePhoto = (e) => {
     const file = e.target.files?.[0]
     if (file) setPhotoName(file.name)
   }
 
+  const config = {
+    shape, size, flavor, filling, diet, frosting, color, selectedToppings, message, photoName, deliveryDate, qty,
+    occasion, recipient, contact, deliveryMode, timeSlot,
+    total: pricing.total, image: heroCake,
+  }
+
+  const validate = () => {
+    const next = {}
+    if (!deliveryDate) next.deliveryDate = 'Please select a delivery date.'
+    if (!timeSlot) next.timeSlot = 'Please select a preferred time slot.'
+    if (!occasion.trim()) next.occasion = 'Please tell us the occasion.'
+    if (!recipient.trim()) next.recipient = 'Please add who the cake is for.'
+    if (!contact.trim() || contact.trim().length < 8) next.contact = 'Please add a contact number for order confirmation.'
+    if (!message.trim()) next.message = 'Please add a cake message (or write "No message").'
+    if (selectedToppings.length === 0) next.toppings = 'Please select at least one topping/decoration.'
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
   const handleAdd = () => {
-    setAdded(true)
-    window.setTimeout(() => setAdded(false), 2200)
+    if (!validate()) {
+      notify('Please complete the required custom cake details.', 'error')
+      return false
+    }
+    addCustomCakeToCart(config)
+    return true
+  }
+
+  const handleSave = () => {
+    try {
+      localStorage.setItem('sugarloom_custom_draft', JSON.stringify(config))
+    } catch {
+      // ignore
+    }
+    notify('Design saved locally (demo)')
   }
 
   return (
@@ -103,7 +147,6 @@ export default function CustomCakePage() {
 
       <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10">
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px] items-start">
-          {/* Builder */}
           <div className="space-y-6">
             <SectionCard step="1" title="Shape & Size" subtitle="Pick the base shape and how many people you'd like to serve.">
               <p className="text-[14px] font-medium text-ink mb-3">Shape</p>
@@ -125,7 +168,7 @@ export default function CustomCakePage() {
                   >
                     <p className="text-[16px] font-semibold text-ink">{s.label}</p>
                     <p className="mt-1 text-[13px] text-muted">{s.serves}</p>
-                    <p className="mt-3 text-[14px] font-medium text-ink">₹{s.price.toLocaleString('en-IN')}</p>
+                    <p className="mt-3 text-[14px] font-medium text-ink">{formatINR(s.price)}</p>
                   </button>
                 ))}
               </div>
@@ -170,11 +213,7 @@ export default function CustomCakePage() {
                     aria-label={c.name}
                     aria-pressed={color.name === c.name}
                   >
-                    <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all ${
-                        color.name === c.name ? 'border-rose scale-105' : 'border-transparent group-hover:border-line2'
-                      }`}
-                    >
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all ${color.name === c.name ? 'border-rose scale-105' : 'border-transparent group-hover:border-line2'}`}>
                       <span className="h-9 w-9 rounded-full border border-black/5" style={{ backgroundColor: c.value }} />
                     </span>
                     <span className={`text-[11px] ${color.name === c.name ? 'text-ink font-medium' : 'text-muted'}`}>{c.name}</span>
@@ -183,7 +222,7 @@ export default function CustomCakePage() {
               </div>
             </SectionCard>
 
-            <SectionCard step="4" title="Toppings & Decorations" subtitle="Add the finishing touches (select multiple).">
+            <SectionCard step="4" title="Toppings & Decorations" subtitle="Add the finishing touches (first 2 included, extras +₹80 each).">
               <div className="flex flex-wrap gap-3">
                 {toppings.map((t) => (
                   <OptionChip key={t} active={selectedToppings.includes(t)} onClick={() => toggleMulti(selectedToppings, setSelectedToppings, t)}>
@@ -193,44 +232,101 @@ export default function CustomCakePage() {
               </div>
             </SectionCard>
 
-            <SectionCard step="5" title="Message & Reference Photo" subtitle="Add a cake message or upload a reference photo.">
-              <label className="block">
-                <span className="text-[14px] font-medium text-ink">Cake message</span>
+            <SectionCard step="5" title="Message & Reference Photo" subtitle="Add a cake message and the details we need to make it personal.">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Occasion <span className="text-rose">*</span></span>
+                  <input type="text" value={occasion} onChange={(e) => setOccasion(e.target.value)} placeholder="e.g. Birthday, Wedding" className="input-field mt-2" />
+                  {errors.occasion && <span className="mt-2 block text-[12px] text-[#C94B4B]">{errors.occasion}</span>}
+                </label>
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Recipient name <span className="text-rose">*</span></span>
+                  <input type="text" value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="Who is this cake for?" className="input-field mt-2" />
+                  {errors.recipient && <span className="mt-2 block text-[12px] text-[#C94B4B]">{errors.recipient}</span>}
+                </label>
+              </div>
+              <label className="block mt-5">
+                <span className="text-[14px] font-medium text-ink">Cake message <span className="text-rose">*</span></span>
                 <input
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="e.g. Happy Birthday!"
+                  placeholder="e.g. Happy Birthday! (or write 'No message')"
                   className="input-field mt-2"
                   maxLength={60}
                 />
+                <div className="mt-2 flex items-center justify-between gap-3">
+                  <span className="text-[12px] text-soft">{message.length}/60 characters</span>
+                  {errors.message && <span className="text-[12px] text-[#C94B4B]">{errors.message}</span>}
+                </div>
               </label>
               <div className="mt-5">
                 <p className="text-[14px] font-medium text-ink mb-2">Reference photo (optional)</p>
                 <label className="flex cursor-pointer items-center gap-4 rounded-[8px] border border-dashed border-line2 bg-paper px-5 py-5 hover:border-rose/50 transition-colors">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-line text-[20px] text-muted">+</span>
                   <span className="min-w-0">
-                    <span className="block text-[14px] font-medium text-ink">
-                      {photoName || 'Upload reference photo (optional)'}
-                    </span>
-                    <span className="block text-[13px] text-muted mt-0.5">PNG, JPG up to 10MB</span>
+                    <span className="block text-[14px] font-medium text-ink">{photoName || 'Upload reference photo (optional)'}</span>
+                    <span className="block text-[13px] text-muted mt-0.5">PNG, JPG up to 10MB (demo: file name only)</span>
                   </span>
                   <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={handlePhoto} />
                 </label>
               </div>
+              {errors.toppings && <p className="mt-4 text-[13px] text-[#C94B4B]">{errors.toppings}</p>}
             </SectionCard>
 
-            <div className="flex items-center justify-between gap-4 pt-2">
+            <SectionCard step="6" title="Delivery & Contact" subtitle="We need these details to confirm and schedule your custom cake.">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Delivery mode</span>
+                  <select value={deliveryMode} onChange={(e) => setDeliveryMode(e.target.value)} className="input-field mt-2">
+                    <option>Delivery</option>
+                    <option>Pickup</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Preferred time slot <span className="text-rose">*</span></span>
+                  <select value={timeSlot} onChange={(e) => setTimeSlot(e.target.value)} className="input-field mt-2">
+                    <option value="">Select a time slot</option>
+                    <option>10:00 AM - 12:00 PM</option>
+                    <option>12:00 PM - 2:00 PM</option>
+                    <option>2:00 PM - 5:00 PM</option>
+                    <option>5:00 PM - 8:00 PM</option>
+                  </select>
+                  {errors.timeSlot && <span className="mt-2 block text-[12px] text-[#C94B4B]">{errors.timeSlot}</span>}
+                </label>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 mt-5">
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Preferred delivery date <span className="text-rose">*</span></span>
+                  <input type="date" value={deliveryDate} onChange={(e) => setDeliveryDate(e.target.value)} className="input-field mt-2" />
+                  {errors.deliveryDate && <span className="mt-2 block text-[12px] text-[#C94B4B]">{errors.deliveryDate}</span>}
+                </label>
+                <label className="block">
+                  <span className="text-[14px] font-medium text-ink">Quantity</span>
+                  <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="input-field mt-2">
+                    {[1,2,3,4,5].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label className="block mt-5">
+                <span className="text-[14px] font-medium text-ink">Contact number (for confirmation) <span className="text-rose">*</span></span>
+                <input type="tel" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="+91 98765 43210" className="input-field mt-2" />
+                {errors.contact && <span className="mt-2 block text-[12px] text-[#C94B4B]">{errors.contact}</span>}
+              </label>
+              <p className="mt-3 text-[13px] text-muted">Demo note: final slot confirmation and delivery address will be handled at checkout/backend later.</p>
+            </SectionCard>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="btn-secondary !px-6">
                 Back to top
               </button>
-              <button type="button" onClick={handleAdd} className="btn-primary">
-                {added ? 'Added to cart!' : 'Add custom cake to cart'}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={handleSave} className="btn-secondary !px-6">Save design</button>
+                <button type="button" onClick={handleAdd} className="btn-primary">Add custom cake to cart</button>
+              </div>
             </div>
           </div>
 
-          {/* Summary */}
           <aside className="rounded-[10px] border border-line bg-white p-6 xl:sticky xl:top-6">
             <h2 className="font-serif text-[28px] text-ink">Your custom cake</h2>
             <div className="mt-5 overflow-hidden rounded-[8px] bg-cream aspect-[4/3]">
@@ -245,23 +341,41 @@ export default function CustomCakePage() {
               <SummaryRow label="Color" value={color.name} />
               <SummaryRow label="Toppings" value={selectedToppings.length ? selectedToppings.join(', ') : 'None'} />
               <SummaryRow label="Dietary" value={diet.length ? diet.join(', ') : 'None'} />
+              <SummaryRow label="Occasion" value={occasion || 'Required'} />
+              <SummaryRow label="Recipient" value={recipient || 'Required'} />
+              <SummaryRow label="Message" value={message || 'Required'} />
+              <SummaryRow label="Contact" value={contact || 'Required'} />
+              <SummaryRow label="Delivery" value={`${deliveryMode}${timeSlot ? `, ${timeSlot}` : ', time slot required'}`} />
+              <SummaryRow label="Delivery date" value={deliveryDate || 'Select a date'} />
+              <SummaryRow label="Quantity" value={String(qty)} />
             </dl>
+            {(!deliveryDate || !timeSlot || !occasion.trim() || !recipient.trim() || !contact.trim() || !message.trim()) && (
+              <p className="mt-4 rounded-[6px] border border-[#F2D9D2] bg-[#FFF8F6] px-3 py-2 text-[12px] leading-[1.7] text-[#A64B3C]">
+                Add required details (occasion, recipient, message, contact, delivery date, time slot) before adding to cart.
+              </p>
+            )}
+
             <div className="my-5 border-t border-line" />
+            <div className="space-y-2 text-[14px]">
+              <Row label="Base price" value={formatINR(pricing.base)} />
+              <Row label="Extra toppings" value={formatINR(pricing.extraToppings)} />
+              <Row label="Frosting add-on" value={formatINR(pricing.fondant)} />
+              <Row label="Dietary add-ons" value={formatINR(pricing.dietaryExtra)} />
+              <Row label="Unit price" value={formatINR(pricing.unit)} />
+            </div>
+            <div className="my-4 border-t border-line" />
             <div className="flex items-end justify-between gap-4">
               <span className="text-[15px] font-medium text-ink">Estimated total</span>
-              <span className="font-serif text-[28px] text-ink">₹{total.toLocaleString('en-IN')}</span>
+              <span className="font-serif text-[28px] text-ink">{formatINR(pricing.total)}</span>
             </div>
             <p className="mt-3 text-[12px] leading-[1.7] text-muted">
-              Final price may vary based on design complexity.
+              Frontend estimate only. Final price may vary based on design complexity and will be confirmed by backend.
             </p>
-            <button type="button" onClick={handleAdd} className="btn-primary w-full mt-5">
-              {added ? 'Added to cart!' : 'Add to cart'}
+            <button type="button" onClick={handleAdd} className="btn-primary w-full mt-5">Add to cart</button>
+            <button type="button" onClick={() => { if (handleAdd()) navigate('/cart') }} className="mt-3 inline-flex w-full items-center justify-center rounded-[6px] border border-line2 bg-white px-6 py-3.5 text-[14px] font-medium text-ink hover:bg-cream transition-colors">
+              Add & go to cart
             </button>
-            <button
-              type="button"
-              onClick={() => window.alert('Design saved! (Demo)')}
-              className="mt-3 inline-flex w-full items-center justify-center rounded-[6px] border border-line2 bg-white px-6 py-3.5 text-[14px] font-medium text-ink hover:bg-cream transition-colors"
-            >
+            <button type="button" onClick={handleSave} className="mt-3 inline-flex w-full items-center justify-center rounded-[6px] border border-line2 bg-white px-6 py-3.5 text-[14px] font-medium text-ink hover:bg-cream transition-colors">
               Save design
             </button>
           </aside>
@@ -276,6 +390,15 @@ function SummaryRow({ label, value }) {
     <div className="flex items-start justify-between gap-4">
       <dt className="text-muted shrink-0">{label}</dt>
       <dd className="text-ink font-medium text-right">{value}</dd>
+    </div>
+  )
+}
+
+function Row({ label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-muted">{label}</span>
+      <span className="text-ink">{value}</span>
     </div>
   )
 }

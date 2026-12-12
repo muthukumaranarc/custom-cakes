@@ -20,6 +20,7 @@ export const products = [
     category: 'Birthday Cakes',
     dietary: ['Eggless'],
     discount: true,
+    inStock: true,
   },
   {
     id: 2,
@@ -35,6 +36,7 @@ export const products = [
     category: 'Wedding Cakes',
     dietary: [],
     discount: true,
+    inStock: true,
   },
   {
     id: 3,
@@ -50,6 +52,7 @@ export const products = [
     category: 'Anniversary Cakes',
     dietary: ['Eggless'],
     discount: true,
+    inStock: true,
   },
   {
     id: 4,
@@ -65,6 +68,7 @@ export const products = [
     category: 'Birthday Cakes',
     dietary: ['Sugar-Free'],
     discount: true,
+    inStock: true,
   },
   {
     id: 5,
@@ -80,6 +84,7 @@ export const products = [
     category: 'Kids Cakes',
     dietary: ['Eggless'],
     discount: true,
+    inStock: true,
   },
   {
     id: 6,
@@ -95,5 +100,6 @@ export const products = [
     category: 'Anniversary Cakes',
     dietary: ['Gluten-Free'],
     discount: false,
+    inStock: true,
   },
 ]

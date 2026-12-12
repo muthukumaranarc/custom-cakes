@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { useStore } from '../../context/StoreContext'
 
 const links = [
   { label: 'Custom Cake', to: '/custom-cake' },
@@ -11,6 +12,7 @@ const links = [
 
 export default function LandingNav() {
   const [open, setOpen] = useState(false)
+  const { cartCount, state } = useStore()
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
@@ -24,7 +26,7 @@ export default function LandingNav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
           {links.map((l) =>
             l.to.startsWith('/#') ? (
               <a
@@ -52,10 +54,17 @@ export default function LandingNav() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <Link
-            to="/orders"
-            className="inline-flex items-center justify-center rounded-[6px] px-5 py-3 text-[14px] font-medium text-ink transition-colors hover:bg-cream"
+            to="/cart"
+            className="inline-flex items-center justify-center rounded-[6px] px-4 py-3 text-[14px] font-medium text-ink transition-colors hover:bg-cream"
+            aria-label={`Cart, ${cartCount} items`}
           >
-            Sign in
+            Cart ({cartCount})
+          </Link>
+          <Link
+            to="/account"
+            className="inline-flex items-center justify-center rounded-[6px] px-4 py-3 text-[14px] font-medium text-ink transition-colors hover:bg-cream"
+          >
+            {state.user?.signedIn ? 'Account' : 'Sign in'}
           </Link>
           <Link to="/products" className="btn-primary !px-7 !py-3">
             Order Now
@@ -67,6 +76,7 @@ export default function LandingNav() {
           onClick={() => setOpen((v) => !v)}
           aria-label="Toggle menu"
           aria-expanded={open}
+          aria-controls="mobile-nav"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             {open ? (
@@ -79,8 +89,8 @@ export default function LandingNav() {
       </div>
 
       {open && (
-        <div className="border-t border-line bg-white px-5 py-5 lg:hidden">
-          <nav className="flex flex-col gap-4">
+        <div id="mobile-nav" className="border-t border-line bg-white px-5 py-5 lg:hidden">
+          <nav className="flex flex-col gap-4" aria-label="Mobile">
             {links.map((l) =>
               l.to.startsWith('/#') ? (
                 <a
@@ -102,9 +112,12 @@ export default function LandingNav() {
                 </NavLink>
               ),
             )}
-            <div className="mt-2 flex gap-3">
-              <Link to="/orders" className="btn-secondary !px-5 !py-3" onClick={() => setOpen(false)}>
-                Sign in
+            <div className="mt-2 flex flex-wrap gap-3">
+              <Link to="/cart" className="btn-secondary !px-5 !py-3" onClick={() => setOpen(false)}>
+                Cart ({cartCount})
+              </Link>
+              <Link to="/account" className="btn-secondary !px-5 !py-3" onClick={() => setOpen(false)}>
+                {state.user?.signedIn ? 'Account' : 'Sign in'}
               </Link>
               <Link to="/products" className="btn-primary !px-5 !py-3" onClick={() => setOpen(false)}>
                 Order Now

@@ -3,15 +3,15 @@ import { NavLink } from 'react-router-dom'
 const tabs = [
   { label: 'Products', to: '/products' },
   { label: 'Custom Cake', to: '/custom-cake' },
+  { label: 'Cart', to: '/cart' },
   { label: 'My Orders', to: '/orders' },
-  { label: 'Feedback', to: '/feedback' },
   { label: 'Help', to: '/help' },
 ]
 
 export default function ShopTabs() {
   return (
     <div className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-5 sm:px-8 lg:px-10">
+      <nav aria-label="Shop sections" className="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-5 sm:px-8 lg:px-10">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -27,7 +27,7 @@ export default function ShopTabs() {
             {tab.label}
           </NavLink>
         ))}
-      </div>
+      </nav>
     </div>
   )
 }
